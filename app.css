@@ -331,6 +331,10 @@ details{margin-bottom:12px}summary{display:flex;justify-content:space-between;mi
 @media(max-width:720px){.syq{grid-template-columns:1fr}#syqr{width:190px}}
 /*</5d>*/
 
+/*<6>*/
+.gcd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--frame);padding:6px;margin-bottom:14px}.gcv{min-height:124px;background:62% center/cover;border:1px solid var(--frame)}.gcx{padding:10px 8px 10px 16px;align-self:center}.gcx b{display:block;font:600 23px/1.3 Pridi,serif}.gcx span{display:block;color:var(--dim);font-size:15.5px;margin-top:4px}.side .gcd{margin:0;grid-template-columns:96px minmax(0,1fr)}.side .gcv{min-height:0;aspect-ratio:4/3}.side .gcx{padding:0 0 0 14px}.side .gcx b{font-size:18px}.side .gcx span{font-size:15px;margin-top:0}
+/*</6>*/
+
 @media(max-width:1000px){.pl li{gap:10px}}
 .pmain.fin{grid-row:1/3}.pmain.fin~.pfoot{grid-row:3}
 .two .scene{max-width:calc(100% - 18px)}.fp{background-position:50% 12%}
