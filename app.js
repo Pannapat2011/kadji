@@ -13,18 +13,18 @@ const NG='<svg viewBox="0 0 100 100" fill="none" stroke="var(--shu)" stroke-widt
 
 /* ---------- ความคืบหน้า ---------- */
 const KEY='kadji1',day=(d=new Date())=>Math.floor((d-d.getTimezoneOffset()*6e4)/864e5),GAP=[0,1,3,7,14,30,60,120];
-let S={w:{},l:{},d:{},c:{},k:{},p:{},e:{},s:{en:true,ro:true,auto:true,num:true,lv:5,min:10}};
-const merge=(a,b)=>{if(!b)return a;for(const k in b.w||{})if(!a.w[k]||b.w[k][2]>a.w[k][2])a.w[k]=[...b.w[k]];for(const k in b.l||{})a.l[k]=Math.max(a.l[k]||0,b.l[k]);for(const k in b.d||{})a.d[k]=Math.max(a.d[k]||0,b.d[k]);for(const k in b.c||{})if(!a.c[k]||b.c[k][0]>a.c[k][0])a.c[k]=[...b.c[k]];for(const k in b.k||{})a.k[k]=Math.max(a.k[k]||0,b.k[k]);Object.assign(a.p,b.p);Object.assign(a.e,b.e);return a};
+let S={w:{},l:{},d:{},c:{},k:{},p:{},e:{},m:{},s:{en:true,ro:true,auto:true,num:true,lv:5,min:10}};
+const merge=(a,b)=>{if(!b)return a;for(const k in b.w||{})if(!a.w[k]||b.w[k][2]>a.w[k][2])a.w[k]=[...b.w[k]];for(const k in b.l||{})a.l[k]=Math.max(a.l[k]||0,b.l[k]);for(const k in b.d||{})a.d[k]=Math.max(a.d[k]||0,b.d[k]);for(const k in b.c||{})if(!a.c[k]||b.c[k][0]>a.c[k][0])a.c[k]=[...b.c[k]];for(const k in b.k||{})a.k[k]=Math.max(a.k[k]||0,b.k[k]);Object.assign(a.p,b.p);Object.assign(a.e,b.e);for(const k in b.m||{})if(!a.m[k]||b.m[k][2]>a.m[k][2])a.m[k]=[...b.m[k]];return a};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o){merge(S,o);Object.assign(S.s,o.s)}}catch{}
 let cloud=null,ct=0,cbusy=false,cready=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}if(cready){clearTimeout(ct);ct=setTimeout(push,2500)}};
-async function push(){if(!cloud||cbusy)return;cbusy=true;try{const g=await cloud.get();if(g.exists)merge(S,g.data());await cloud.set({w:S.w,l:S.l,d:S.d,c:S.c,k:S.k,p:S.p,e:S.e});try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}catch{}cbusy=false}
+async function push(){if(!cloud||cbusy)return;cbusy=true;try{const g=await cloud.get();if(g.exists)merge(S,g.data());await cloud.set({w:S.w,l:S.l,d:S.d,c:S.c,k:S.k,p:S.p,e:S.e,m:S.m});try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}catch{}cbusy=false}
 (async()=>{try{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;cloud=db.doc('data/users/'+id+'/progress');
   const g=await cloud.get();if(g.metadata?.fromCache&&!g.exists)return;const had=Object.keys(S.w).length;if(g.exists)merge(S,g.data());cready=true;save();if(D.ready&&Object.keys(S.w).length!==had&&play.hidden)render()}catch{}})();
 addEventListener('visibilitychange',()=>{if(document.hidden&&cready){clearTimeout(ct);push()}});
-const grade=(id,ok)=>{const o=S.w[id]||[0,0,0],b=ok?Math.min(o[0]+1,7):Math.max(0,Math.min(o[0]-2,1));S.w[id]=[b,day()+GAP[b],Date.now()];S.d[day()]=(S.d[day()]||0)+1;save()};
+const grade=(id,ok)=>{missed('w'+id,ok);const o=S.w[id]||[0,0,0],b=ok?Math.min(o[0]+1,7):Math.max(0,Math.min(o[0]-2,1));S.w[id]=[b,day()+GAP[b],Date.now()];S.d[day()]=(S.d[day()]||0)+1;save()};
 const tick=()=>{S.d[day()]=(S.d[day()]||0)+1;save()};
-const scored=(c,q)=>{const o=S.c[c];S.c[c]=[Math.max(o?.[0]||0,q),Date.now()];tick()};
+const scored=(c,q)=>{missed('c'+c,q>=65);const o=S.c[c];S.c[c]=[Math.max(o?.[0]||0,q),Date.now()];tick()};
 const SITE=!window.claude&&!/claude(usercontent)?\.(ai|com)$/.test(location.hostname);
 Pad.num=S.s.num!==false;Pad.stamp=q=>hana(q>=85?0:q>=65?2:9);
 const due=()=>Object.keys(S.w).filter(i=>D.by.has(i)&&S.w[i][1]<=day());
@@ -80,8 +80,8 @@ const row=w=>`<div class="row">${pic(w)}<button data-w="${w.id}"><span class="jp
 function find(){const t=q.trim().toLowerCase(),h=hira(t),r=t.replace(/[^a-z]/g,'');let a=D.W.filter(w=>w.l&&(!ql||w.l===ql));if(!t)return a;
   const sc=w=>w.e===t||w.hk===h?0:(r&&w.ro===r)?1:w.th.split(', ').includes(t)||w.en.toLowerCase().split(/[,;] ?/).some(x=>x.replace(/^to /,'')===t)?1:w.e.startsWith(t)||w.hk.startsWith(h)?2:w.th.startsWith(t)?3:w.e.includes(t)||w.th.includes(t)?4:(r.length>1&&r===t&&w.ro.startsWith(r))?4:(' '+w.en.toLowerCase()).includes(' '+t)?5:9;
   return a.map(w=>[sc(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].l-a[1].l).map(x=>x[1])}
-function words(){view.innerHTML=`<section class="sec"><div class="wrap split"><div><h2>คลังคำ ${D.W.filter(w=>w.l).length.toLocaleString()} คำ</h2><div class="search"><svg class="ic"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="น้ำ, water, mizu, 水" autocomplete="off" aria-label="ค้นหาคำศัพท์" value="${esc(q)}"></div><div class="chips">${[0,5,4,3,2,1].map(l=>`<button data-ql="${l}" aria-pressed="${l===ql}">${l?'N'+l:'ทุกระดับ'}</button>`).join('')}</div><div id="res"></div></div><aside id="det"></aside></div></section>`;results();if(wide()){const f=find()[0];if(f)word(f.id,0,true)}}
-function results(){const a=find();$('#res').innerHTML=a.length?`<p class="dim" style="padding:8px 0">พบ ${a.length.toLocaleString()} คำ</p>`+a.slice(0,lim).map(row).join('')+(a.length>lim?'<div class="sbar"><button class="btn sub" data-more>แสดงเพิ่ม</button></div>':''):`<div class="empty"><h3>ไม่พบ “${esc(q)}”</h3><p class="dim">ลองพิมพ์คำไทยสั้น ๆ คำอังกฤษ โรมาจิ หรือฮิรางานะ</p></div>`}
+function words(){view.innerHTML=`<section class="sec"><div class="wrap split"><div><h2>คลังคำ ${D.W.filter(w=>w.l).length.toLocaleString()} คำ</h2><div class="search"><svg class="ic"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="น้ำ, water, mizu, 水" autocomplete="off" aria-label="ค้นหาคำศัพท์" value="${esc(q)}"><button class="hwb" data-hw aria-label="เขียนเพื่อค้นคำ">${I.pen}<span>เขียน</span></button></div><div id="hwp" hidden></div><div class="chips">${[0,5,4,3,2,1].map(l=>`<button data-ql="${l}" aria-pressed="${l===ql}">${l?'N'+l:'ทุกระดับ'}</button>`).join('')}</div><div id="res"></div></div><aside id="det"></aside></div></section>`;results();if(wide()){const f=find()[0];if(f)word(f.id,0,true)}}
+function results(){const a=find();$('#res').innerHTML=kjrow()+(a.length?`<p class="dim" style="padding:8px 0">พบ ${a.length.toLocaleString()} คำ</p>`+a.slice(0,lim).map(row).join('')+(a.length>lim?'<div class="sbar"><button class="btn sub" data-more>แสดงเพิ่ม</button></div>':''):`<div class="empty"><h3>ไม่พบ “${esc(q)}”</h3><p class="dim">ลองพิมพ์คำไทยสั้น ๆ คำอังกฤษ โรมาจิ หรือฮิรางานะ</p></div>`)}
 
 /* ---------- แผ่นรายละเอียด ---------- */
 let back=null;
@@ -93,7 +93,7 @@ function word(id,wr,quiet){const w=D.by.get(id),K=[...new Set([...w.e])].filter(
   const h=`<div class="wtop">${scene(w)}<div class="wh"><div class="jp big">${esc(w.e)}</div><div class="jp dim" style="font-size:20px">${w.e!==w.k?esc(w.k):''}</div><span class="dim">${w.ro}</span><div class="sbar"><button class="btn" data-say="${w.id}">${I.snd} ฟัง</button><button class="btn sub" data-say="${w.id}" data-r=".65">${I.slow} ฟังช้า</button><span class="tag">${lname(w.l)}</span></div>
   <dl class="tr"><dt>ไทย</dt><dd>${w.th?esc(w.th):'<span class="dim">ยังไม่มีคำแปลไทยของคำนี้</span>'}</dd>${w.l?`<dt>อังกฤษ</dt><dd lang="en">${esc(w.en)}</dd>`:''}<dt>เสียง</dt><dd class="dim">${w.h?'คนญี่ปุ่นอัดจริง':w.a?'เสียงสังเคราะห์ภาษาญี่ปุ่น':'เสียงของเครื่องนี้'}</dd></dl></div></div>
   ${ex?`<div class="row">${pic(ex)}<button data-w="${ex.id}"><span class="jp">${esc(ex.k)}</span><br>ตัวอย่างคำ: ${esc(ex.th)}</button><span class="tag">N${ex.l}</span>${sndb(ex.id)}</div>`:''}
-  <div class="w2"><div><h3 id="wr">ฝึกเขียน</h3><div id="wpad"></div></div>${K.length?`<div><h3>คันจิในคำนี้</h3>${K.map(c=>{const k=D.kan.get(c);return`<div class="kj"><span class="jp">${c}</span><div lang="en">${esc(k[3])}<br><span class="jp dim" style="font-size:16px">${k[1]?'อน '+esc(k[1]):''}${k[1]&&k[2]?' · ':''}${k[2]?'คุน '+esc(k[2]):''}</span><br><button class="lnk" lang="th" data-wc="${c}">${k[4]} ขีด เปิดในสมุดคัด</button></div></div>`}).join('')}</div>`:''}</div>`;
+  <div class="w2"><div><h3 id="wr">ฝึกเขียน</h3><div id="wpad"></div></div>${K.length?`<div><h3>คันจิในคำนี้</h3>${K.map(c=>{const k=D.kan.get(c);return`<div class="kj"><span class="jp">${c}</span><div lang="en">${esc(k[3])}<br><span class="jp dim" style="font-size:16px">${k[1]?'อน '+esc(k[1]):''}${k[1]&&k[2]?' · ':''}${k[2]?'คุน '+esc(k[2]):''}</span><br><button class="lnk" lang="th" data-kj="${c}">ดูส่วนประกอบ</button> <button class="lnk" lang="th" data-wc="${c}">คัด ${k[4]} ขีด</button></div></div>`}).join('')}</div>`:''}</div>`;
   if(inl){const d=$('#det');d.innerHTML=h;d.scrollTop=0;$$('.row.on').forEach(r=>r.classList.remove('on'));$(`.row [data-w="${CSS.escape(id)}"]`)?.closest('.row').classList.add('on')}else open(h);
   Writer($('#wpad'),kinds(w),{mode:wr?'trace':'show',onScore:scored});if(wr&&!inl)$('#wr').scrollIntoView();if(S.s.auto&&!wr&&!quiet)say(w.a,w.k)}
 const ruby=t=>esc(t).replace(/([一-龯々]+)\[(.*?)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
@@ -116,7 +116,7 @@ function revise(){let d=due();if(!d.length)d=shuf(Object.keys(S.w).filter(i=>D.b
 function gquiz(i){const pool=D.gram.map((g,j)=>[g,j]).filter(x=>x[0].lv===D.gram[i].lv),all=pool.flatMap(([g,j])=>[['g'+j,'0'],['g'+j,'1']]);
   const mk=(e,t)=>({t,g:e,o:shuf([e,...shuf(all.filter(x=>x[0]!==e[0])).slice(0,3)])});start({kind:'gram',key:'g'+i,g:i,st:[mk(['g'+i,'0'],'gs'),gzq(i),mk(['g'+i,'1'],'gl'),mk(['g'+i,'0'],'gr')],ids:[]})}
 function start(o){Q={i:0,ok:0,no:0,n0:o.st.length,bad:[],...o};close();play.hidden=false;document.body.style.overflow='hidden';o.ids.slice(0,8).forEach(i=>{const a=D.by.get(i).a;a&&pack(a[0]).catch(()=>{})});step()}
-function quit(){vkill();Q=null;T=null;X=null;clearInterval(xt);PL=null;ptk++;try{sr?.abort()}catch{}play.classList.remove('noth');ptok++;au.pause();play.hidden=true;play.innerHTML='';document.body.style.overflow='';render()}
+function quit(){vkill();Z=null;Q=null;T=null;X=null;clearInterval(xt);PL=null;ptk++;try{sr?.abort()}catch{}play.classList.remove('noth');ptok++;au.pause();play.hidden=true;play.innerHTML='';document.body.style.overflow='';render()}
 function step(){vkill();lock=false;if(Q.i>=Q.st.length)return finish();const s=Q.st[Q.i],w=s.id?D.by.get(s.id):null;let m='',f='',after=null;
   const top=`<div class="ptop"><button class="round" data-quit aria-label="ออกจากบทเรียน">${I.x}</button>${Q.P?`<div class="pseg"><b class="dsp">${Q.P[s.pt].t}</b><div class="segs" role="progressbar" aria-valuenow="${Q.i}" aria-valuemax="${Q.st.length}">${Q.P.map((p,n)=>{const a=Q.st.filter(x=>x.pt===n).length,f=Q.st.slice(0,Q.i).filter(x=>x.pt===n).length;return`<span style="flex:${a}"><i style="width:${f/a*100}%"></i></span>`}).join('')}</div></div>`:`<div class="bar" role="progressbar" aria-valuenow="${Q.i}" aria-valuemax="${Q.st.length}"><i style="width:${Q.i/Q.st.length*100}%"></i></div>`}<span>${Q.i+1}/${Q.st.length}</span></div>`;
   const next=(t='ต่อไป',d='')=>`<button class="btn" data-next ${d}>${t}</button>`;
@@ -124,6 +124,7 @@ function step(){vkill();lock=false;if(Q.i>=Q.st.length)return finish();const s=Q
   else if(s.t==='gt'){const g=D.gram[s.gi];m=`<div class="gt"><h2 class="jp">${esc(g.p)}</h2><p class="gm">${esc(g.m)}</p><p>${esc(g.x)}</p>${g.ex.map((e,j)=>`<div class="ex"><div><div class="jp">${ruby(e.r)}</div>${esc(e.th)}</div>${sndb(`s:g${s.gi}_${j}`)}</div>`).join('')}</div>`;f=next('เข้าใจแล้ว')}
   else if(s.t==='write'){m=`<div class="two wr"><div class="q">${scene(w,'sm')}<p>เขียนคำนี้</p><div class="m">${esc(w.th)} <span class="jp dim">${esc(w.k)}</span></div>${sndb(w.id)}</div><div id="lw"></div></div>`;f=next('ข้ามการเขียน')}
   else if(['say','dict','ord'].includes(s.t)){const x=xstep(s,w);m=x[0];f=x[1];after=x[2]}
+  else if(s.t==='cq'){m=`<div class="two"><div class="q"><p>${s.q}</p>${s.au?`<button class="snd" data-cqs="0" aria-label="ฟังเสียง">${I.snd}</button>`:''}${s.h||''}</div><div class="ans ${s.cl||''}">${s.o.map((o,i)=>`<button data-a="${i}">${o.h}</button>`).join('')}</div></div>`;f=next('เลือกคำตอบก่อน','disabled');if(s.au)after=()=>cqs($('[data-cqs]',play))}
   else{const T={gz:'เติมคำในช่องว่าง',lm:'ฟังแล้วเลือกความหมาย',rd:'คำนี้อ่านว่าอะไร',mean:w?.l?'คำนี้แปลว่าอะไร':'ตัวนี้อ่านว่าอะไร',pic:'เลือกภาพที่ตรงกับคำ',listen:'ฟังแล้วเลือกคำที่ได้ยิน',rev:w?.l?'ภาษาญี่ปุ่นคือคำไหน':'ตัวไหนอ่านว่า',gs:'ประโยคนี้แปลว่าอะไร',gl:'ฟังแล้วเลือกความหมาย',gr:'เลือกประโยคที่ตรงความหมาย'}[s.t];
     const h=s.t==='gz'?`<div class="s jp">${ruby(D.gram[s.gi].z[1])}</div><div class="dim">${esc(gfull(s.gi).th)}</div>`:s.t==='mean'||s.t==='pic'?`<div class="w jp">${esc(w.e)}</div>${w.e!==w.k?`<div class="jp dim" style="font-size:20px">${esc(w.k)}</div>`:''}`:s.t==='rd'?`<div class="w jp">${esc(w.e)}</div><div class="dim">${esc(w.th)}</div>`:s.t==='listen'||s.t==='lm'?sndb(w.id):s.t==='rev'?`<div class="m">${esc(w.th)}</div>${S.s.en&&w.l?`<div class="dim" lang="en">${esc(w.en)}</div>`:''}`:s.t==='gs'?`<div class="s jp">${ruby(gx(s.g).r)}</div>`:s.t==='gl'?sndb('s:'+skey(s.g)):`<div class="m">${esc(gx(s.g).th)}</div>`;
     const lab=o=>{if(s.t==='gz')return`<span class="jp">${ruby(gz(s.gi,o))}</span>`;if(s.g)return s.t==='gr'?`<span class="jp">${esc(gx(o).t)}</span>`:esc(gx(o).th);const x=D.by.get(o);return s.t==='pic'?pic(x)+`<span class="cap" hidden>${esc(x.th)}</span>`:s.t==='rd'?`<span class="jp">${esc(x.k)}</span>`:s.t==='mean'||s.t==='lm'?esc(x.th)+(x.l?'':` <span class="dim">${x.ro}</span>`):`<span class="jp">${esc(x.e)}</span>${x.e!==x.k?` <span class="jp dim" style="font-size:16px">${esc(x.k)}</span>`:''}`};
@@ -133,12 +134,12 @@ function step(){vkill();lock=false;if(Q.i>=Q.st.length)return finish();const s=Q
   if((s.t==='teach'&&S.s.auto)||s.t==='listen'||s.t==='lm'||s.t==='gl'){const b=$('[data-say]',play);s.g?say(gx(s.g).a,gx(s.g).t,b):say(w.a,w.k,b)}after?.()}
 /* ข้อที่พลาดกลับมาท้ายช่วงเดียวกัน ไม่ใช่ท้ายบท */
 function again(x){const s=Q.st[Q.i];if(!Q.P)return Q.st.push(x);x.pt=s.pt;let j=Q.i;while(Q.st[j+1]&&Q.st[j+1].pt===s.pt)j++;Q.st.splice(j+1,0,x)}
-function answer(i){if(lock||!Q)return;const s=Q.st[Q.i];if(!s?.o)return;lock=true;const hit=o=>s.t==='gz'?o===0:s.g?o.join()===s.g.join():o===s.id,good=hit(s.o[i]),ri=s.o.findIndex(hit);
+function answer(i){if(lock||!Q)return;const s=Q.st[Q.i];if(!s?.o)return;lock=true;const hit=o=>s.t==='cq'?!!o.ok:s.t==='gz'?o===0:s.g?o.join()===s.g.join():o===s.id,good=hit(s.o[i]),ri=s.o.findIndex(hit);
   $$('.ans button',play).forEach((b,j)=>{b.disabled=true;if(j===ri)b.classList.add('r');else if(j===i)b.classList.add('f');$('.cap',b)?.removeAttribute('hidden')});
-  if(!s.again&&s.id)grade(s.id,good);if(!s.again)good?Q.ok++:Q.no++;if(Q.sk)skill(Q.sk,1);else skill({listen:'listen',gl:'listen',lm:'listen'}[s.t]||'read',1);
-  if(!good){if(s.id&&!Q.bad.includes(s.id))Q.bad.push(s.id);if((s.again||0)<2)again(s.id?{...(Q.sk?{...s,o:shuf(s.o)}:ask(s.id)),again:(s.again||0)+1}:{...s,o:shuf(s.o),again:(s.again||0)+1})}
-  const w=s.id&&D.by.get(s.id);$('.fbh',play).innerHTML=`<div class="fb">${good?hana(0):NG}<div><b>${good?'ถูกต้อง':'คำตอบที่ถูกคือ'}</b>${w?`<span class="jp">${esc(w.e)}</span>${w.e!==w.k?` <span class="jp">${esc(w.k)}</span>`:''} · ${esc(w.th)}`:s.t==='gz'?`<span class="jp">${ruby(gfull(s.gi).r)}</span><br>${esc(gfull(s.gi).th)}`:`<span class="jp">${esc(gx(s.g).t)}</span><br>${esc(gx(s.g).th)}`}</div></div>`;$('.pfoot',play).classList.add(good?'good':'bad');
-  const n=$('[data-next]',play);n.disabled=false;n.textContent='ต่อไป';n.focus({preventScroll:true});if(s.t!=='listen'&&s.t!=='gl'&&s.t!=='lm')s.t==='gz'?say(gfull(s.gi).a):s.g?say(gx(s.g).a):say(w.a,w.k)}
+  if(!s.again&&s.id&&s.t!=='cq')grade(s.id,good);if(!s.again){if(s.mk)missed(s.mk,good);if(s.t==='gz')missed('g'+s.gi,good);if(s.g&&s.g[0][0]==='g')missed(s.g[0],good)}if(!s.again)good?Q.ok++:Q.no++;if(Q.sk)skill(s.sk||Q.sk,1);else skill({listen:'listen',gl:'listen',lm:'listen'}[s.t]||'read',1);
+  if(!good){if(s.id&&!Q.bad.includes(s.id))Q.bad.push(s.id);if((s.again||0)<2)again(s.t==='cq'?{...s,o:shuf(s.o),again:(s.again||0)+1}:s.id?{...(Q.sk?{...s,o:shuf(s.o)}:ask(s.id)),again:(s.again||0)+1}:{...s,o:shuf(s.o),again:(s.again||0)+1})}
+  const w=s.t!=='cq'&&s.id&&D.by.get(s.id);$('.fbh',play).innerHTML=`<div class="fb">${good?hana(0):NG}<div><b>${good?'ถูกต้อง':'คำตอบที่ถูกคือ'}</b>${s.t==='cq'?s.fb:w?`<span class="jp">${esc(w.e)}</span>${w.e!==w.k?` <span class="jp">${esc(w.k)}</span>`:''} · ${esc(w.th)}`:s.t==='gz'?`<span class="jp">${ruby(gfull(s.gi).r)}</span><br>${esc(gfull(s.gi).th)}`:`<span class="jp">${esc(gx(s.g).t)}</span><br>${esc(gx(s.g).th)}`}</div></div>`;$('.pfoot',play).classList.add(good?'good':'bad');
+  const n=$('[data-next]',play);n.disabled=false;n.textContent='ต่อไป';n.focus({preventScroll:true});if(s.t==='cq'){tick();if(s.say)say(...s.say)}else if(s.t!=='listen'&&s.t!=='gl'&&s.t!=='lm')s.t==='gz'?say(gfull(s.gi).a):s.g?say(gx(s.g).a):say(w.a,w.k)}
 function finish(){const p=Q.ok+Q.no?Math.round(Q.ok/(Q.ok+Q.no)*100):100;if(Q.key){S.l[Q.key]=Date.now()}if(Q.kind==='skill')Q.ids=[];if(Q.kind==='plan'){S.p[day()]=1;if(Q.gi>=0)S.l['g'+Q.gi]=Date.now();Q.keys.forEach(k=>{const L=D.les.find(x=>x.k===k);if(L.ids.every(i=>S.w[i]||Q.ids.includes(i)))S.l[k]=Date.now()})}if(Q.kind==='les'||Q.kind==='plan')Q.ids.forEach(i=>S.w[i]??=[0,day()+1,Date.now()]);S.d[day()]=(S.d[day()]||0)+1;save();
   const nx=Q.kind==='les'?nextL(D.les.find(x=>x.k===Q.key).lv):null,ls=(Q.bad.length?Q.bad:Q.ids).slice(0,8);
   const pl=Q.kind==='plan',nm=pl?Math.max(1,Math.round((Date.now()-Q.t0)/6e4)):0;
@@ -273,13 +274,19 @@ function xpress(b,d){
   if('xg'in d){quit();tab='g';go('learn');return 1}}
 
 /* ---------- ฝึก 4 ทักษะ ---------- */
-const SK=[['talk','h','สนทนาตามสถานการณ์','เล่นบทบาทในร้านอาหาร สนามบิน โรงพยาบาล และอื่น ๆ'],['listen','l','ฟัง','ฟังคำและประโยคแล้วจับความหมาย'],['speak','m','พูด','อัดเสียงแล้วเทียบสูงต่ำกับต้นแบบทีละพยางค์'],['read','j','อ่าน','อ่านคันจิ ประโยค และเรื่องสั้น'],['dict','f','เขียนตามคำบอก','ฟังเสียงแล้วเขียนจากความจำ'],['order','b','เรียงประโยค','จัดคำให้เป็นประโยคที่ถูกต้อง'],['exam','j','ข้อสอบจำลอง','แนว JLPT จับเวลา 40 ข้อ แล้วบอกจุดอ่อน']];
-const SKP={listen:'192',speak:'537',read:'684',dict:'154',order:'2167'};
+const GR=[['ฟังและพูด',[['listen',185,'ฟัง','จับความหมายจากคำและประโยค'],['speak',187,'พูด','อัดเสียงเทียบสูงต่ำทีละพยางค์']]],
+ ['คำและคันจิ',[['kanji',213,'คันจิจากส่วนประกอบ','แยกชิ้นส่วน มีเรื่องช่วยจำ'],['dict',217,'เขียนตามคำบอก','ฟังแล้วเขียนจากความจำ']]],
+ ['ไวยากรณ์',[['order',211,'เรียงประโยค','จัดคำให้เป็นประโยค'],['conj',545,'ผันกริยา','ます ない て た พร้อมเหตุผล'],['part',419,'คำช่วย','は が を に で เลือกให้ถูก']]],
+ ['อ่าน',[['read',196,'อ่าน','คันจิ ประโยค และเรื่องสั้น']]],
+ ['เกม',[['versus',478,'แข่ง 2 คน','เครื่องเดียวแบ่งจอ เลือกระดับแยกกัน']]]];
 const slv=()=>S.s.lv||5;
+const gitem=([k,p,t,d])=>`<button data-sk="${k}" class="gi"><span class="gp">${pic({p})}</span><span><b>${t}</b><span class="dim">${d}</span></span></button>`;
 function practice(){const n=due().length,lv=slv(),mx=Math.max(50,...['listen','speak','read','write'].map(k=>S.k[k]||0));
-  view.innerHTML=`<section class="sec"><div class="wrap"><div class="chips">${[5,4,3,2,1].map(l=>`<button data-lv="${l}" aria-pressed="${l===lv}">N${l}</button>`).join('')}</div><div class="sk">${SK.map(([k,s,t,d],i)=>`<button data-sk="${k}" class="skc ${i?k:'big'}"><span class="skp" style="background-image:url(img/k-${s}.webp)">${k==='exam'?pic({p:327}):i?pic(D.by.get(SKP[k])):`${ava(4)}${ava(0)}`}</span><span class="skt"><b>${t}</b><span>${k==='talk'?`${D.talk.length} เรื่อง `:''}${d}</span></span></button>`).join('')}</div>
+  view.innerHTML=`<section class="sec"><div class="wrap"><div class="chips">${[5,4,3,2,1].map(l=>`<button data-lv="${l}" aria-pressed="${l===lv}">N${l}</button>`).join('')}</div><div class="sk"><button data-sk="talk" class="skc big"><span class="skp" style="background-image:url(img/k-h.webp)">${ava(4)}${ava(0)}</span><span class="skt"><b>สนทนาตามสถานการณ์</b><span>${D.talk.length} เรื่อง เล่นบทบาทในร้านอาหาร สนามบิน โรงพยาบาล และอื่น ๆ</span></span></button><button data-sk="exam" class="skc exam"><span class="skp" style="background-image:url(img/k-j.webp)">${pic({p:327})}</span><span class="skt"><b>ข้อสอบจำลอง</b><span>แนว JLPT จับเวลา 40 ข้อ แล้วบอกจุดอ่อน</span></span></button></div>
+  <div class="grs">${GR.map(([t,a])=>`<section><h2>${t}</h2><div class="gis">${a.map(gitem).join('')}</div></section>`).join('')}</div>
   <div class="duo" style="margin-top:32px"><div><h2>ทักษะของฉัน</h2><div class="lv">${[['listen','ฟัง'],['speak','พูด'],['read','อ่าน'],['write','เขียน']].map(([k,t])=>`<div class="lvr"><b>${t}</b><span class="bar"><i style="width:${(S.k[k]||0)/mx*100}%"></i></span><span class="dim">${(S.k[k]||0).toLocaleString()} ครั้ง</span></div>`).join('')}</div></div><div><h2>ทบทวนคำศัพท์</h2><p class="dim">${n?`มี ${n} คำถึงเวลาทบทวน`:'ไม่มีคำค้างวันนี้'}</p><div class="sbar"><button class="btn ${n?'':'sub'}" data-go="review">เปิดหน้าทบทวน</button></div></div></div></div></section>`}
-function drill(k){const lv=slv(),Ws=D.core[lv].map(i=>D.by.get(i)),known=Ws.filter(w=>S.w[w.id]),src=known.length>=12?[...pick(known,8),...pick(Ws,4)]:Ws.slice(0,Math.max(40,known.length+24)),sp=spool(lv).filter(x=>x.a);let st=[];
+const DR={},HUB={};
+function drill(k,b){if(DR[k])return wait(DR[k],b);const lv=slv(),Ws=D.core[lv].map(i=>D.by.get(i)),known=Ws.filter(w=>S.w[w.id]),src=known.length>=12?[...pick(known,8),...pick(Ws,4)]:Ws.slice(0,Math.max(40,known.length+24)),sp=spool(lv).filter(x=>x.a);let st=[];
   if(k==='listen')st=shuf([...pick(src,6).map((w,i)=>({t:i%2?'lm':'listen',id:w.id,o:opts(w)})),...pick(sp,6).map(x=>SQ(x.key,'gl'))]);
   if(k==='speak')st=[...pick(src.filter(w=>w.k.length>1),4).map(w=>({t:'say',id:w.id})),...pick(sp.filter(x=>x.t.length<26),6).map(x=>({t:'say',g:x.key}))];
   if(k==='read'){const kw=src.filter(w=>/[一-龯]/.test(w.e));st=shuf([...pick(kw,6).map(w=>({t:'rd',id:w.id,o:opts(w)})),...pick(sp,4).map(x=>SQ(x.key,'gs')),...pick(sp,2).map(x=>SQ(x.key,'gr'))])}
@@ -389,8 +396,8 @@ function press(b,d){
   if('num'in d){S.s.num=S.s.num===false;Pad.num=S.s.num;save();b.setAttribute('aria-pressed',S.s.num);repaint();return 1}
   if('pk'in d){$('#nbl').classList.toggle('open');if($('#nbl').classList.contains('open'))$('#nbl').scrollIntoView();return 1}
   if('fs'in d){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.hidden=true});return 1}
-  if(d.sk){d.sk==='talk'||d.sk==='exam'?go(d.sk):d.sk==='read'?readhub():drill(d.sk);return 1}
-  if(d.dr){drill(d.dr);return 1}if(d.story){story(+d.story);return 1}
+  if(d.sk){d.sk==='talk'||d.sk==='exam'?go(d.sk):d.sk==='read'?readhub():HUB[d.sk]?wait(HUB[d.sk],b):drill(d.sk,b);return 1}
+  if(d.dr){drill(d.dr,b);return 1}if(d.story){story(+d.story);return 1}
   if(d.pall){const r=D.read[d.pall],bs=$$('.story button');playAll(r.s,i=>bs.forEach((x,j)=>x.classList.toggle('on',j===i)));skill('listen',1);return 1}
   if('tr'in d){$('#stt').hidden=!$('#stt').hidden;return 1}
   if(d.so){const g=b.closest('.sq');if(g.dataset.done)return 1;const ok=d.so==='1';b.classList.add(ok?'r':'f');if(ok){g.dataset.done=1;skill('read',1);if($$('.sq',panel).every(x=>x.dataset.done)){S.l['r'+panel.dataset.story]=Date.now();tick()}}return 1}
@@ -407,8 +414,110 @@ function press(b,d){
   if('off'in d){(async()=>{b.disabled=true;const f=await getJ('files.json');let n=0,bad=0;const one=async()=>{while(f.length){const u=f.pop();try{const r=await fetch(u);if(!r.ok)bad++;await r.arrayBuffer()}catch{bad++}n++;b.textContent=`เก็บแล้ว ${n} ไฟล์`}};await Promise.all([one(),one(),one(),one()]);b.textContent=bad?`ขาดไป ${bad} ไฟล์ ลองอีกครั้ง`:'พร้อมใช้ตอนไม่มีเน็ตแล้ว';b.disabled=!bad})().catch(()=>{b.textContent='เก็บไม่สำเร็จ ลองอีกครั้ง';b.disabled=false});return 1}
   if('imp'in d){$('#impf').click();return 1}}
 
+/*<5a>*/
+/* ---------- ข้อมูลเสริม โหลดเมื่อใช้ ---------- */
+let XT=null,KP=null;
+const ext=()=>XT??=getJ('ext.json').then(x=>{x.vm=new Map(x.v.map(v=>[v[0],v]));return x}).catch(e=>{XT=null;throw e});
+const kpr=()=>KP??=getJ('kparts.json').catch(e=>{KP=null;throw e});
+const CQ=(q,h,o,fb,x={})=>({t:'cq',q,h,o:shuf(o),fb,...x});
+const missed=(k,ok)=>{if(!k)return;const m=S.m[k]||[0,0,0];S.m[k]=[m[0]+(ok?0:1),ok?m[1]+1:0,Date.now()]};
+const wait=(f,b)=>{b&&(b.disabled=true);return Promise.resolve().then(f).catch(e=>{console.error(e);open('<h2>โหลดไม่สำเร็จ</h2><p class="dim">ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง</p>')}).finally(()=>b&&(b.disabled=false))};
+const mix=(a,n,key)=>{const w=a.map(x=>{const m=S.m[key(x)];return[x,Math.random()+(m&&m[0]>m[1]?.6:0)-(m&&!m[0]?.3:0)]});return w.sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0])};
+
+/* ---------- ผันกริยา ---------- */
+const CJ={rows:{う:'わいうえお',く:'かきくけこ',ぐ:'がぎぐげご',す:'さしすせそ',つ:'たちつてと',ぬ:'なにぬねの',ぶ:'ばびぶべぼ',む:'まみむめも',る:'らりるれろ'},te:{う:'って',つ:'って',る:'って',む:'んで',ぶ:'んで',ぬ:'んで',く:'いて',ぐ:'いで',す:'して'}};
+const FN={masu:['ます','รูปสุภาพ',5],nai:['ない','รูปปฏิเสธ (ไม่)',5],te:['て','รูป て (แล้วก็, กำลัง, ช่วย)',5],ta:['た','รูปอดีต (แล้ว)',5],ba:['ば','รูปเงื่อนไข (ถ้า)',4],pot:['可能','รูปทำได้ (สามารถ)',4],vol:['意向','รูปชวน (กันเถอะ, ตั้งใจจะ)',4],pas:['受身','รูปถูกกระทำ',4],cau:['使役','รูปให้ทำ หรือบังคับให้ทำ',4]};
+const KO={masu:'きます',nai:'こない',te:'きて',ta:'きた',ba:'くれば',pot:'こられる',vol:'こよう',pas:'こられる',cau:'こさせる'},SU={masu:'します',nai:'しない',te:'して',ta:'した',ba:'すれば',pot:'できる',vol:'しよう',pas:'される',cau:'させる'},I1={masu:'ます',nai:'ない',te:'て',ta:'た',ba:'れば',pot:'られる',vol:'よう',pas:'られる',cau:'させる'};
+function conj(w,c,f){if(c==='s')return w.slice(0,-2)+SU[f];if(c==='k')return w.slice(0,-2)+(w.endsWith('来る')?'来'+KO[f].slice(1):KO[f]);const b=w.slice(0,-1),e=w.at(-1);if(c==='1')return b+I1[f];const a=CJ.rows[e];
+  if(f==='te'||f==='ta'){const t=/(行く|いく)$/.test(w)?'って':CJ.te[e];return b+(f==='te'?t:t[0]+(t[1]==='て'?'た':'だ')).replace(/undefined/g,'')}
+  return b+{masu:a[1]+'ます',nai:a[0]+'ない',ba:a[3]+'ば',pot:a[3]+'る',vol:a[4]+'う',pas:a[0]+'れる',cau:a[0]+'せる'}[f]}
+const NV=new Set('咲く 降る 曇る 晴れる なる 困る 死ぬ 吹く 知る できる 止まる 分かる 開く 生まれる 消える 違う 疲れる 鳴く 終わる 閉まる 無くす 要る 治る 太る 痩せる 役に立つ くれる 光る 似る 合う 込む 沸く 直る 点く 下がる 汚れる 上がる 生きる 乾く 見える 折れる 冷える 移る 決まる 亡くなる 変わる 滑る 続く 鳴る 負ける 揺れる 落ちる 遅れる 割れる 喜ぶ びっくりする 焼ける 落とす 集まる 増える 暮れる 壊れる 濡れる 聞こえる 驚く 間に合う 間違える 止む おわる 空く 残る 足りる 済む 倒れる 見つかる 慣れる 過ぎる 無くなる しまう だす かまう うかがう 出る 着く 回る 通る 曲がる 向かう 泊まる 住む 勤める'.split(' '));
+const CN={5:'กลุ่ม 1',1:'กลุ่ม 2',s:'กริยาพิเศษ する',k:'กริยาพิเศษ 来る'};
+function cwhy(w,c,f){const e=w.at(-1);if(c==='s'||c==='k')return`${CN[c]} ผันไม่ตามกฎ ต้องจำทั้งคำ`;if(c==='1')return`กลุ่ม 2 ตัด る ออกแล้วเติม ${I1[f]}`;if((f==='te'||f==='ta')&&/(行く|いく)$/.test(w))return'行く เป็นข้อยกเว้น ใช้ って ไม่ใช่ いて';
+  if(f==='te'||f==='ta')return`กลุ่ม 1 ลงท้าย ${e} เปลี่ยนเป็น ${f==='te'?CJ.te[e]:CJ.te[e].replace('て','た').replace('で','だ')}`;const a=CJ.rows[e],k={masu:1,nai:0,ba:3,pot:3,vol:4,pas:0,cau:0}[f];return`กลุ่ม 1 เปลี่ยนเสียงท้าย ${e} เป็น ${a[k]} แล้วเติม ${{masu:'ます',nai:'ない',ba:'ば',pot:'る',vol:'う',pas:'れる',cau:'せる'}[f]}`}
+function cwrong(w,c,f){const o=new Set,ok=conj(w,c,f),b=w.slice(0,-1),e=w.at(-1),add=x=>x&&x!==ok&&o.add(x);if(c!=='1')add(b+I1[f]);if(c==='1'){add(conj(w,'5',f));if(f==='masu')add(w+'ます');if(f==='nai')add(w+'ない')}
+  if(f==='te'||f==='ta')for(const t of shuf(['って','んで','いて','いで','して','きて']))add(b+(f==='te'?t:t.replace('て','た').replace('で','だ')));
+  else{const a=CJ.rows[e]||'らりるれろ',s={masu:'ます',nai:'ない',ba:'ば',pot:'る',vol:'う',pas:'れる',cau:'せる'}[f];for(const k of shuf([0,1,2,3,4]))add(b+a[k]+s);if(e==='う'&&f==='nai')add(b+'あない')}
+  if(c==='s'||c==='k'){o.clear();for(const x of[b.slice(0,-1)+(c==='s'?'す':'く')+I1[f],w+(I1[f]),b.slice(0,-1)+(c==='s'?'さ':'き')+I1[f],b.slice(0,-1)+(c==='s'?'し':'か')+I1[f],b.slice(0,-1)+(c==='s'?'せ':'け')+I1[f]])add(x)}
+  const pr=conj(w,c,'pot');if(f==='pas')o.delete(pr);return[...o]}
+function cjq(v,f){const w=D.by.get(v[0]),ok=conj(w.e,v[1],f),kk=v[1]==='k'?KO[f]:conj(w.k,v[1],f),a=v[2]?.[f];return CQ(`เปลี่ยนเป็น${FN[f][1]}`,`<div class="w jp">${esc(w.e)}</div>${w.e!==w.k?`<div class="jp dim" style="font-size:20px">${esc(w.k)}</div>`:''}<div class="dim">${esc(w.th)}</div><button class="lnk" data-cjh>ดูกฎการผัน</button>`,[ok,...pick(cwrong(w.e,v[1],f),3)].map((x,i)=>({h:`<span class="jp">${esc(x)}</span>`,ok:!i})),`<span class="jp">${esc(ok)}</span>${ok!==kk?` <span class="jp">${esc(kk)}</span>`:''}<br>${cwhy(w.e,v[1],f)}`,{mk:`cj:${v[0]}:${f}`,say:[a||null,kk]})}
+async function dconj(){const x=await ext(),lv=slv(),fs=Object.keys(FN).filter(f=>FN[f][2]>=Math.min(5,lv===5?5:4)),vs=x.v.filter(v=>{const l=D.by.get(v[0]).l;return l>=Math.max(3,lv)&&(lv===5?l===5:true)}),all=vs.flatMap(v=>{const w=D.by.get(v[0]);return fs.filter(f=>FN[f][2]===5||f==='ba'||w.l>3&&!NV.has(w.e)).map(f=>[v,f])});
+  start({kind:'skill',dk:'conj',sk:'read',ids:[],st:mix(pick(all,160),12,([v,f])=>`cj:${v[0]}:${f}`).map(([v,f])=>cjq(v,f))})}
+const cjt=(w,c)=>`<div class="cjt">${Object.keys(FN).map(f=>`<div><span class="dim">${FN[f][1]}</span><b class="jp">${esc(conj(w.e,c,f))}</b></div>`).join('')}</div>`;
+function cjhelp(){open(`<h2>ผันกริยาแบบเข้าใจง่าย</h2><p>กริยาญี่ปุ่นมี 3 กลุ่ม แยกได้จากเสียงท้าย</p><h3 style="margin-top:16px">กลุ่ม 2: ลงท้าย iる หรือ eる</h3><p>ตัด る แล้วเติมได้เลย เช่น <span class="jp">食べる</span> เป็น <span class="jp">食べます 食べない 食べて</span></p><h3 style="margin-top:16px">กลุ่ม 1: ที่เหลือเกือบทั้งหมด</h3><p>เปลี่ยนเสียงท้ายก่อน เช่น <span class="jp">書く</span> เป็น <span class="jp">書きます 書かない</span> ส่วนรูป て จำเป็นชุด</p><div class="cjt">${[['う つ る','って','買う 買って'],['む ぶ ぬ','んで','飲む 飲んで'],['く','いて','書く 書いて'],['ぐ','いで','泳ぐ 泳いで'],['す','して','話す 話して']].map(r=>`<div><span class="jp">${r[0]}</span><b class="jp">${r[1]}</b><span class="jp dim">${r[2]}</span></div>`).join('')}</div><h3 style="margin-top:16px">กลุ่มพิเศษมีแค่ 2 ตัว</h3><p><span class="jp">する</span> กับ <span class="jp">来る</span> ต้องจำทั้งคำ</p><p class="dim" style="margin-top:12px">ระวัง: <span class="jp">帰る 入る 走る 切る 知る</span> ลงท้ายเหมือนกลุ่ม 2 แต่เป็นกลุ่ม 1</p>`)}
+
+/* ---------- คำช่วย ---------- */
+async function dpart(){const x=await ext(),lv=slv(),P=x.pt.map((p,i)=>[p,i]).filter(([p])=>p[0]>=Math.max(3,lv)&&(lv===5?p[0]===5:lv===4?p[0]>=4:true));
+  start({kind:'skill',dk:'part',sk:'read',ids:[],st:mix(P,12,p=>'pt'+p[1]).map(([p,i])=>{const ok=p[1].match(/\{(.*?)\}/)[1],full=p[1].replace(/[{}]/g,'');return CQ('เติมคำช่วยที่ถูก',`<div class="s jp">${ruby(p[1].replace(/\{.*?\}/,'＿＿'))}</div><div class="dim">${esc(p[3])}</div>`,[ok,...p[2].split(',')].map((o,k)=>({h:`<span class="jp">${o}</span>`,ok:!k})),`<span class="jp">${ruby(full)}</span><br>${esc(p[5])}`,{cl:'k2',mk:'pt'+i,say:[p[6],full.replace(/\[.*?\]/g,'')]})})})}
+
+/* ---------- คันจิจากส่วนประกอบ ---------- */
+const PC=['--p1','--p2','--p3','--p4'];
+const kth=(c,kp)=>kp.s[c]?.[0]||'',kname=c=>{const k=D.kan.get(c);return k?k[3].split(',')[0]:''};
+async function kglyph(c,kp,size=180){const m=await strokesOf(c);if(!m)return'';const P=kp.k[c]||[],col=m.map(()=>'--ink');P.forEach((p,i)=>[...p[1]].forEach(x=>col[x.charCodeAt(0)-48]=PC[i%4]));return`<svg class="kg" viewBox="0 0 109 109" width="${size}" height="${size}" role="img" aria-label="${c}">${m.map((s,i)=>`<path d="${s.d}" style="stroke:var(${col[i]})"/>`).join('')}</svg>`}
+const pname=(e,kp)=>kp.n[e]||'';
+const kwords=c=>D.W.filter(w=>w.l&&w.th&&w.e.includes(c)).sort((a,b)=>b.l-a.l);
+async function kanji(c){const kp=await kpr(),k=D.kan.get(c),P=kp.k[c]||[],st=kp.s[c],ws=kwords(c).slice(0,6),g=await kglyph(c,kp);
+  open(`<p class="dim">คันจิ ${k[5]?'N'+k[5]:''} ${k[4]} ขีด</p><div class="ktop">${g}<div><h2>${st?esc(st[0]):`<span lang="en">${esc(k[3])}</span>`}</h2>${st?`<p class="dim" lang="en">${esc(k[3])}</p>`:''}<p class="jp dim" style="font-size:18px">${k[1]?'อน '+esc(k[1]):''}<br>${k[2]?'คุน '+esc(k[2]):''}</p></div></div>
+  ${P.length?`<h3>ประกอบจาก</h3><div class="kps">${P.map((p,i)=>`<button data-kpart="${esc(p[0])}"><b class="jp" style="color:var(${PC[i%4]})">${esc(p[0])}</b><span>${esc(pname(p[0],kp))||'ชิ้นส่วน'}</span></button>`).join('<i>+</i>')}</div>`:'<p class="dim">ตัวนี้เป็นตัวพื้นฐาน แยกย่อยไม่ได้</p>'}
+  ${st?`<div class="kst"><b>เรื่องช่วยจำ</b><p>${esc(st[1])}</p><small class="dim">แต่งขึ้นให้จำง่าย ไม่ใช่ที่มาจริงของตัวอักษร</small></div>`:''}
+  ${ws.length?`<h3>คำที่ใช้ตัวนี้</h3>${ws.map(row).join('')}`:''}<div class="sbar"><button class="btn" data-wc="${c}">ฝึกเขียนในสมุดคัด</button></div>`)}
+async function kpart(e){const kp=await kpr(),a=[...D.kan.values()].filter(k=>(kp.k[k[0]]||[]).some(p=>p[0]===e)||k[0]===e).sort((x,y)=>(y[5]||0)-(x[5]||0));open(`<h2><span class="jp">${esc(e)}</span> ${esc(pname(e,kp))}</h2><p class="dim">คันจิที่มีชิ้นส่วนนี้ ${a.length} ตัว</p><div class="kls">${a.slice(0,160).map(k=>`<button data-kj="${k[0]}"><b class="jp">${k[0]}</b><small>${esc(kth(k[0],kp)||kname(k[0]))}</small></button>`).join('')}</div>`)}
+async function kbrowse(){const kp=await kpr(),lv=slv(),a=[...D.kan.values()].filter(k=>k[5]===lv).sort((x,y)=>x[4]-y[4]);open(`<h2>คันจิ N${lv} ${a.length} ตัว</h2><p class="dim">${lv>3?'แตะดูส่วนประกอบและเรื่องช่วยจำ':'แตะดูส่วนประกอบ เรื่องช่วยจำมีถึงระดับ N4'}</p><div class="sbar"><button class="btn" data-xd="kanji">เล่นประกอบคันจิ 10 ข้อ</button></div><div class="kls">${a.map(k=>`<button data-kj="${k[0]}"><b class="jp">${k[0]}</b><small>${esc(kth(k[0],kp)||kname(k[0]))}</small></button>`).join('')}</div>`)}
+async function dkanji(){const kp=await kpr(),lv=slv(),A=[...D.kan.values()].filter(k=>k[5]===lv&&(kp.k[k[0]]||[]).length>1),B=[...D.kan.values()].filter(k=>k[5]===lv),nm=c=>kth(c,kp)||kwords(c)[0]?.th||kname(c),st=[];
+  for(const[i,k]of mix(A,Math.min(10,A.length),k=>'kj'+k[0]).entries()){const c=k[0],P=kp.k[c],par=P.map((p,j)=>`<span><b class="jp" style="color:var(${PC[j%4]})">${esc(p[0])}</b><small>${esc(pname(p[0],kp))||'ชิ้นส่วน'}</small></span>`).join('<i>+</i>'),sim=shuf(A.filter(x=>x[0]!==c&&kp.k[x[0]].some(p=>P.some(q=>q[0]===p[0])))),o=[c];for(const x of[...sim,...shuf(B)]){if(o.length>3)break;if(!o.includes(x[0])&&nm(x[0])!==nm(c))o.push(x[0])}
+    const fb=`<span class="jp" style="font-size:30px">${c}</span> ${esc(nm(c))}${kp.s[c]?`<br>${esc(kp.s[c][1])}`:''}`;
+    st.push(i%2?CQ('ตัวนี้แปลว่าอะไร',`<div class="w jp">${c}</div><div class="kps q2">${par}</div>`,o.map((x,j)=>({h:esc(nm(x)),ok:!j})),fb,{mk:'kj'+c}):CQ('ประกอบแล้วได้ตัวไหน',`<div class="kps q2">${par}</div>${kp.s[c]?`<p class="dim">${esc(kp.s[c][1])}</p>`:`<p class="dim">${esc(nm(c))}</p>`}`,o.map((x,j)=>({h:`<span class="jp" style="font-size:34px">${x}</span>`,ok:!j})),fb,{cl:'k2',mk:'kj'+c}))}
+  start({kind:'skill',dk:'kanji',sk:'read',ids:[],st})}
+
+/* ---------- เขียนเพื่อค้นคำ ---------- */
+let hw=null;
+function hwOpen(){const b=$('#hwp');if(!b)return;if(!b.hidden){b.hidden=true;hw=null;return}b.hidden=false;b.innerHTML=`<div class="hwc" id="hwc"><canvas></canvas><span class="dim">เขียนคันจิที่นี่ ทีละตัว</span></div><div class="hwr"><div id="hwk" class="hwk" aria-live="polite"></div><div class="sbar"><button class="btn sub" data-hwu>ลบเส้นล่าสุด</button><button class="btn sub" data-hwx>ล้าง</button></div><p class="dim">แตะตัวที่ใช่ แล้วเขียนตัวถัดไปต่อได้ ลำดับขีดไม่ต้องเป๊ะ</p></div>`;
+  const h=$('#hwc'),cv=$('canvas',h),c=cv.getContext('2d');hw={s:[],cur:null,h,run:0};HW.load().catch(()=>{});
+  hw.paint=()=>{const r=h.clientWidth,d=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(r*d))cv.width=cv.height=Math.round(r*d);const k=cv.width/109;c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,109,109);const cs=getComputedStyle(h);c.strokeStyle=cs.getPropertyValue('border-top-color');c.globalAlpha=.25;c.lineWidth=.5;c.setLineDash([2,2]);c.beginPath();c.moveTo(54.5,3);c.lineTo(54.5,106);c.moveTo(3,54.5);c.lineTo(106,54.5);c.stroke();c.setLineDash([]);c.globalAlpha=1;for(const s of[...hw.s,hw.cur||[]])ink(c,s,cs.color);$('span',h).hidden=hw.s.length>0||!!hw.cur};
+  const at=e=>{const r=cv.getBoundingClientRect(),p=e.pointerType==='pen'&&e.pressure?.5+e.pressure*.9:1;return[(e.clientX-r.left)/r.width*109,(e.clientY-r.top)/r.height*109,4.6*p]};let id=null;
+  h.onpointerdown=e=>{if(e.pointerType==='pen')Pen.see();if(!Pen.ok(e)||id!==null&&e.pointerType!=='pen')return;e.preventDefault();id=e.pointerId;try{h.setPointerCapture(id)}catch{}hw.cur=[at(e)];hw.paint()};
+  h.onpointermove=e=>{if(e.pointerId!==id||!hw?.cur)return;for(const x of e.getCoalescedEvents?.()||[e]){const p=at(x),q=hw.cur.at(-1);if(Math.hypot(p[0]-q[0],p[1]-q[1])>.6)hw.cur.push(p)}hw.paint()};
+  h.onpointerup=h.onpointercancel=e=>{if(e.pointerId!==id)return;id=null;if(hw?.cur&&e.type==='pointerup'){hw.s.push(hw.cur);hw.cur=null;hw.paint();hwFind()}else if(hw){hw.cur=null;hw.paint()}};
+  for(const t of['touchstart','touchmove'])h.addEventListener(t,e=>e.cancelable&&e.preventDefault(),{passive:false});h.oncontextmenu=e=>e.preventDefault();hw.paint();b.scrollIntoView({block:'nearest'})}
+async function hwFind(){const my=++hw.run,h=hw;if(!h.s.length){$('#hwk').innerHTML='';return}try{const r=await HW.find(h.s.map(s=>s.map(p=>[p[0],p[1]])),10);if(hw!==h||my!==h.run)return;$('#hwk').innerHTML=r.map(([c])=>`<button data-hwc="${c}"><span class="jp">${c}</span></button>`).join('')}catch{$('#hwk').innerHTML='<p class="dim">โหลดตัวรู้จำลายมือไม่ได้ ตรวจอินเทอร์เน็ต</p>'}}
+const kjrow=()=>{const c=[...q].filter(x=>D.kan.has(x));return c.length?`<div class="kjr">${[...new Set(c)].slice(0,6).map(x=>`<button data-kj="${x}"><b class="jp">${x}</b><span>ดูส่วนประกอบ</span></button>`).join('')}</div>`:''};
+
+/* ---------- แข่ง 2 คน ---------- */
+let Z=null;
+function vsetup(){const v=S.s.vs??={a:5,b:5,n:7,f:1,na:'ฝั่งแดง',nb:'ฝั่งน้ำเงิน'},lv=(k,t)=>`<div class="vsl ${k}"><label>ชื่อ<input data-vn="${k}" value="${esc(v['n'+k])}" maxlength="12"></label><div class="chips">${LV.map(l=>`<button data-vl="${k}${l}" aria-pressed="${v[k]===l}">${lname(l)}</button>`).join('')}</div></div>`;
+  open(`<h2>แข่ง 2 คนในเครื่องเดียว</h2><p class="dim">ใครตอบถูกก่อนได้แต้ม ตอบผิดหมดสิทธิ์ข้อนั้น เลือกระดับต่างกันได้ แต่ละคนจะได้โจทย์ของตัวเอง</p>${lv('a')}${lv('b')}
+  <h3 style="margin-top:14px">วางเครื่องแบบไหน</h3><div class="chips"><button data-vf="1" aria-pressed="${!!v.f}">วางกลางโต๊ะ นั่งตรงข้าม</button><button data-vf="0" aria-pressed="${!v.f}">นั่งข้างกัน</button></div><h3 style="margin-top:14px">แข่งถึงกี่แต้ม</h3><div class="chips">${[5,7,10].map(n=>`<button data-vp2="${n}" aria-pressed="${v.n===n}">${n} แต้ม</button>`).join('')}</div><div class="sbar"><button class="btn" style="flex:1" data-vgo>เริ่มแข่ง</button></div>`)}
+function vgo(){const v=S.s.vs;Z={a:0,b:0,n:0,v,lock:{},done:true};close();play.hidden=false;document.body.style.overflow='hidden';
+  play.innerHTML=`<div class="vz ${v.f?'face':'side'}">${['b','a'].map(k=>`<section class="vh ${k}" data-k="${k}"><div class="vt"><b class="dsp">${esc(v['n'+k])}</b><span class="vsc" id="vs${k}"></span></div><div class="vq" id="vq${k}"></div></section>`).join('')}<button class="round vx" data-quit aria-label="เลิกแข่ง">${I.x}</button></div>`;vscore();vcount(3)}
+const vscore=()=>['a','b'].forEach(k=>$('#vs'+k).innerHTML=Array.from({length:Z.v.n},(_,i)=>`<i class="${i<Z[k]?'on':''}"></i>`).join(''));
+function vcount(n){const z=Z;if(!n)return vnext();['a','b'].forEach(k=>$('#vq'+k).innerHTML=`<div class="vcd dsp">${n}</div>`);setTimeout(()=>Z===z&&vcount(n-1),800)}
+function vq1(lv){const P=D.core[lv].slice(0,lv?400:200).map(i=>D.by.get(i)),w=P[Math.random()*P.length|0],t=lv?shuf(['mean','rev',...(w.p>=0?['pic']:[])])[0]:'mean',o=opts(w);return{w,t,o}}
+function vnext(){const z=Z,v=z.v,same=v.a===v.b,q=vq1(v.a);z.q={a:q,b:same?{...q,o:shuf(q.o)}:vq1(v.b)};z.lock={};z.done=false;z.n++;['a','b'].forEach(k=>{const{w,t,o}=z.q[k];$('#vq'+k).innerHTML=`<div class="vw">${t==='mean'?`<b class="jp">${esc(w.e)}</b>${w.e!==w.k&&w.l>3?`<span class="jp">${esc(w.k)}</span>`:''}`:t==='pic'?pic(w):`<b class="vth">${esc(w.th)}</b>`}</div><div class="vo">${o.map(i=>{const x=D.by.get(i);return`<button data-vo="${i}">${t==='mean'?esc(x.th.split(', ').slice(0,2).join(', ')):`<span class="jp">${esc(x.e)}</span>${x.e!==x.k?`<small class="jp">${esc(x.k)}</small>`:''}`}</button>`}).join('')}</div>`})}
+function vhit(b){const z=Z,k=b.closest('.vh').dataset.k;if(!z||z.done||z.lock[k])return;const ok=b.dataset.vo===z.q[k].w.id;b.classList.add(ok?'r':'f');z.lock[k]=1;const end=()=>{z.done=true;['a','b'].forEach(j=>$$(`.vh.${j} [data-vo]`).forEach(x=>{x.disabled=true;if(x.dataset.vo===z.q[j].w.id)x.classList.add('r')}))};
+  if(ok){z[k]++;vscore();end();$(`.vh.${k}`).classList.add('win');say(z.q[k].w.a,z.q[k].w.k);skill('read',1);setTimeout(()=>{if(Z!==z)return;$$('.vh').forEach(x=>x.classList.remove('win'));z[k]>=z.v.n?vend(k):vnext()},1500)}
+  else{$(`.vh.${k}`).classList.add('out');if(z.lock.a&&z.lock.b){end();setTimeout(()=>{if(Z===z){vnext()}},1700)}}if(z.done)setTimeout(()=>$$('.vh').forEach(x=>x.classList.remove('out')),1450)}
+function vend(k){const z=Z;tick();['a','b'].forEach(j=>$('#vq'+j).innerHTML=`<div class="vend">${j===k?hana(0):''}<h2>${j===k?'ชนะ!':'เกือบแล้ว'}</h2><p>${z[j]} แต้ม</p>${j==='a'?'<div class="sbar"><button class="btn" data-vgo>แข่งอีกรอบ</button><button class="btn sub" data-vset>เปลี่ยนระดับ</button></div>':''}</div>`)}
+document.addEventListener('pointerdown',e=>{const b=Z&&e.target.closest?.('[data-vo]');if(b&&!b.disabled){e.preventDefault();vhit(b)}});
+
+/* ---------- ปุ่มของส่วนใหม่ ---------- */
+Object.assign(HUB,{kanji:kbrowse,versus:vsetup});
+Object.assign(DR,{conj:dconj,part:dpart,kanji:dkanji});
+const cqs=b=>{const s=Q?.st[Q.i];if(s?.au)say(s.au[0],s.au[1],b,s.rate||1)};
+function npress(b,d){
+  if('cqs'in d){cqs(b);return 1}
+  if('hw'in d){hwOpen();return 1}
+  if('hwu'in d){hw.s.pop();hw.paint();hwFind();return 1}if('hwx'in d){hw.s=[];hw.paint();hwFind();return 1}
+  if(d.hwc){q=(q||'')+d.hwc;$('#q').value=q;lim=60;results();hw.s=[];hw.paint();$('#hwk').innerHTML='';return 1}
+  if(d.kj){wait(()=>kanji(d.kj),b);return 1}if(d.kpart){wait(()=>kpart(d.kpart),b);return 1}if(d.xd){drill(d.xd,b);return 1}
+  if('cjh'in d){cjhelp();return 1}
+  if('versus'in d){vsetup();return 1}if('vset'in d){quit();vsetup();return 1}if('vgo'in d){vgo();return 1}
+  if(d.vl){S.s.vs[d.vl[0]]=+d.vl[1];save();vsetup();return 1}if(d.vf){S.s.vs.f=+d.vf;save();vsetup();return 1}if(d.vp2){S.s.vs.n=+d.vp2;save();vsetup();return 1}
+  if(d.vo)return 1}
+document.addEventListener('input',e=>{const k=e.target.dataset.vn;if(k){S.s.vs['n'+k]=e.target.value.trim()||(k==='a'?'ฝั่งแดง':'ฝั่งน้ำเงิน');save()}});
+/*</5a>*/
+
 /* ---------- การกด ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b||!D.ready)return;const d=b.dataset;if(xpress(b,d)||press(b,d))return;
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b||!D.ready)return;const d=b.dataset;if(xpress(b,d)||press(b,d)||npress(b,d))return;
   if('close'in d)close();else if(d.go)go(d.go);else if('quit'in d)quit();else if('next'in d){if(Q){Q.i++;step()}}else if(d.a)answer(+d.a);
   else if(d.les)lesson(d.les);else if(d.gq)gquiz(+d.gq);else if('rev'in d)revise();else if(d.g)gram(+d.g);else if(d.w)word(d.w,d.write);
   else if(d.lv){S.s.lv=+d.lv;save();if(page==='today')go('learn');else render()}else if(d.tab){tab=d.tab;render()}else if(d.ql){ql=+d.ql;lim=60;words()}else if('more'in d){lim+=60;results()}else if(b.id==='openset')settings()});
