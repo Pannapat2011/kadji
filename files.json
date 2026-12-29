@@ -169,6 +169,7 @@
 "kanji.json",
 "lessons.json",
 "manifest.webmanifest",
+"mora.json",
 "read.json",
 "strokes/0.json",
 "strokes/1.json",
@@ -203,6 +204,7 @@
 "strokes/8.json",
 "strokes/9.json",
 "talk.json",
+"voice.js",
 "words.json",
 "writer.js"
 ]
