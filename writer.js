@@ -37,6 +37,8 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);new
 function ink(c,pts,color,a=1,from=1){if(!pts.length)return;c.globalAlpha=a;c.strokeStyle=c.fillStyle=color;c.lineCap=c.lineJoin='round';
   if(pts.length===1||from===1){c.beginPath();c.arc(pts[0][0],pts[0][1],pts[0][2]/2,0,7);c.fill()}
   for(let i=from;i<pts.length;i++){const p=pts[i-1],q=pts[i];c.lineWidth=(p[2]+q[2])/2;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()}c.globalAlpha=1}
+function numpos(ms){const o=[];ms.forEach(m=>{const[a,b]=[m.s[0],m.s[Math.min(6,N-1)]],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=(b[0]-a[0])/L,y=(b[1]-a[1])/L;let best,bs=-1e9;
+      for(const[u,v]of[[-x,-y],[y,-x],[-y,x],[-x+y,-y-x],[-x-y,-y+x]]){const q=Math.hypot(u,v),p=[Math.max(5,Math.min(104,a[0]+u/q*8)),Math.max(5,Math.min(104,a[1]+v/q*8))];let s=0;for(const z of o)s-=Math.max(0,11-Math.hypot(p[0]-z[0],p[1]-z[1]))*4;for(const k of ms)for(let i=0;i<N;i+=3)s-=Math.max(0,5.5-Math.hypot(p[0]-k.s[i][0],p[1]-k.s[i][1]));if(s>bs){bs=s;best=p}}o.push(best)});return o}
 /* Pad(host,char,{mode:'show'|'trace'|'free'|'dots', check, onStroke(msg,cls), onDone(score,miss)}) */
 class Pad{
   constructor(host,ch,o={}){Object.assign(this,{host,ch,mode:'trace',check:true,n:0,miss:0,fails:0,sc:[],mine:[],pts:null,ms:null,bad:null,fin:false,run:0},o);
@@ -64,8 +66,7 @@ class Pad{
     if(this.mode==='trace')this.labels(c);else if(this.mode==='dots')this.labels(c,this.fin?99:this.n+1);else if(this.mode==='free'&&this.check)this.labels(c,this.n);
     if(this.bad)ink(c,this.bad,R,.8)}
   /* เลขลำดับขีด วางใกล้จุดเริ่มของขีดโดยไม่ทับกัน */
-  labels(c,upto=99,alpha){const ms=this.ms;if(Pad.num===false||!ms)return;this.lb??=(()=>{const o=[];ms.forEach(m=>{const[a,b]=[m.s[0],m.s[Math.min(6,N-1)]],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=(b[0]-a[0])/L,y=(b[1]-a[1])/L;let best,bs=-1e9;
-      for(const[u,v]of[[-x,-y],[y,-x],[-y,x],[-x+y,-y-x],[-x-y,-y+x]]){const q=Math.hypot(u,v),p=[Math.max(5,Math.min(104,a[0]+u/q*8)),Math.max(5,Math.min(104,a[1]+v/q*8))];let s=0;for(const z of o)s-=Math.max(0,11-Math.hypot(p[0]-z[0],p[1]-z[1]))*4;for(const k of ms)for(let i=0;i<N;i+=3)s-=Math.max(0,5.5-Math.hypot(p[0]-k.s[i][0],p[1]-k.s[i][1]));if(s>bs){bs=s;best=p}}o.push(best)});return o})();
+  labels(c,upto=99,alpha){const ms=this.ms;if(Pad.num===false||!ms)return;this.lb??=numpos(ms);
     const small=this.host.clientWidth<170,r=small?5.6:4.6;c.textAlign='center';c.textBaseline='middle';
     this.lb.forEach((p,i)=>{if(i>=upto)return;const cur=this.check&&!this.fin&&i===this.n&&this.mode!=='show'&&!alpha;c.beginPath();c.arc(p[0],p[1],cur?r+.9:r,0,7);c.fillStyle=cur?this.k.shu:this.k.paper;c.globalAlpha=cur?1:.92;c.fill();c.lineWidth=.6;c.strokeStyle=this.k.shu;c.stroke();c.globalAlpha=1;c.fillStyle=cur?'#fff':this.k.shu;c.font=`700 ${(cur?r+1:r)*1.35}px Anuphan,sans-serif`;c.fillText(i+1,p[0],p[1]+.3)})}
   play(){const ms=this.ms;let i=0,t0=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;if(still){this.n=ms.length;this.paint();ms.forEach(m=>ink(this.c,m.ink,this.k.ink));this.n=0;return}
@@ -85,7 +86,7 @@ class Pad{
     const[r,s]=judge(p,this.ms,this.n);if(r==='ok'){this.mine.push(p);this.sc.push(s);this.n++;this.fails=0;
       if(this.n<this.ms.length){this.paint();return this.onStroke?.(`${s>=90?'สวยมาก':'ถูกต้อง'} ต่อไปขีดที่ ${this.n+1} จาก ${this.ms.length}`,'ok')}
       this.fin=true;const q=Math.max(10,Math.round(this.sc.reduce((a,b)=>a+b,0)/this.sc.length-this.miss*5));this.host.classList.add('fin');this.paint();this.host.insertAdjacentHTML('beforeend',`<div class="stamp">${Pad.stamp?.(q)||''}<b>${q}</b></div>`);
-      this.onStroke?.(this.miss?`เขียนครบแล้ว แก้ไป ${this.miss} ครั้ง ได้ ${q} คะแนน`:`เขียนครบไม่พลาด ได้ ${q} คะแนน`,'ok');this.onDone?.(q,this.miss)}
+      this.onStroke?.(this.miss?`เขียนครบแล้ว แก้ไป ${this.miss} ครั้ง ได้ ${q} คะแนน`:`เขียนครบไม่พลาด ได้ ${q} คะแนน`,'ok');Pad.last={ch:this.ch,mine:this.mine,mode:this.mode,check:this.check};this.onDone?.(q,this.miss)}
     else{this.miss++;this.fails++;this.bad=p;this.paint();clearTimeout(this.tm);this.tm=setTimeout(()=>{this.bad=null;this.paint()},700);this.onStroke?.(WMSG[r],'no')}}
   setMode(m){this.mode=m;this.ms?this.reset():this.load()}
 }
