@@ -9,7 +9,8 @@
 - ข้อมูลคันจิ: KANJIDIC2 โดย [EDRDG](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0
 - เสียงคนจริง: [Tofugu](https://www.tofugu.com/) และ [WaniKani](https://www.wanikani.com/), CC BY-SA 4.0 ปรับระดับเสียงและบีบอัดแล้ว
 - เสียงสังเคราะห์: VOICEVOX:四国めたん, VOICEVOX:玄野武宏
-- ภาพ 3D: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) โดย Microsoft (MIT)
+- ภาพคำศัพท์: ดัดแปลงจาก [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) โดย Microsoft (MIT) เป็นลายภาพพิมพ์ไม้
+- ทิวทัศน์และฉากหลัง: วาดใหม่สำหรับเว็บนี้
 - คำแปลไทย ไวยากรณ์ บทสนทนา และบทอ่าน เขียนโดย AI (Claude) ยังไม่ผ่านการตรวจจากผู้เชี่ยวชาญ
 
 ระดับ JLPT เป็นรายการที่ผู้เรียนรวบรวมกันเอง ไม่ใช่รายการทางการ
