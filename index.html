@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>คัดจิ เรียนภาษาญี่ปุ่น</title>
+<meta name="description" content="แอปเรียนภาษาญี่ปุ่นภาษาไทย N5–N1 ฝึกฟัง พูด อ่าน เขียน คัดคันจิพร้อมเลขลำดับขีด และสนทนาตามสถานการณ์">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Klee+One:wght@400;600&display=swap">
+<style>
+/* สมุดคัดญี่ปุ่น: ครามเข้ม กระดาษขาว หมึกแดงของครู */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1530);--ink:light-dark(#141c3a,#eef1ff);--dim:light-dark(#566080,#a5aed0);--ai:light-dark(#22409a,#22388a);--ai2:light-dark(#1a3180,#192b6e);--tint:light-dark(#eaf0ff,#1a2450);--line:light-dark(#c9d6f7,#33407a);--shu:light-dark(#d93a1c,#ff7355);--shubg:#d93a1c;--cap:#ffd23e;--paper:light-dark(#fff,#141d42);--ok:light-dark(#0b7a53,#4fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.jp{font-family:"Klee One","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:600}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.25;font-weight:600}h3{font-size:18px;font-weight:600}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid var(--cap);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:600;font-size:17px;background:var(--shubg);color:#fff}
+.btn:active{transform:translateY(1px)}.btn.sub{background:var(--tint);color:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dim{color:var(--dim)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#22409a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="คัดจิ"></head>
+<body>
+<header id="top"><div class="wrap"><button class="logo" data-go="today" aria-label="คัดจิ หน้าแรก"><b class="jp">字</b><span>คัดจิ</span></button>
+<nav id="nav" aria-label="เมนูหลัก">
+<button data-go="today"><svg class="ic"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg><span>วันนี้</span></button>
+<button data-go="learn"><svg class="ic"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zv14"/></svg><span>บทเรียน</span></button>
+<button data-go="skill"><svg class="ic"><path d="M4 5h11v8H9l-3 3v-3H4zM18 9h2v8h-2v3l-3-3h-4"/></svg><span>ฝึก</span><em id="due" hidden></em></button>
+<button data-go="write"><svg class="ic"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg><span>สมุดคัด</span></button>
+<button data-go="words"><svg class="ic"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>คลังคำ</span></button>
+</nav><button class="round" id="openset" aria-label="ตั้งค่า"><svg class="ic"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
+<main id="view"><section class="hero"><div class="wrap"><div class="sheet"><span class="jp big0">水</span></div><div class="htext"><p>กำลังเปิดสมุด</p><h1>เรียนญี่ปุ่นจากศูนย์ถึง N1</h1><div class="load"><i id="lbar"></i></div><p id="lmsg">กำลังโหลดคำศัพท์</p></div></div></section></main>
+<div id="play" hidden role="dialog" aria-modal="true" aria-label="บทเรียน"></div>
+<div id="sheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true" aria-label="รายละเอียด"></div></div>
+<script src="writer.js"></script>
+<script src="app.js"></script>
+</body></html>
