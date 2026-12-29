@@ -306,6 +306,31 @@ details{margin-bottom:12px}summary{display:flex;justify-content:space-between;mi
 .xg>.hm{width:140px}.pfoot .sbar{flex-wrap:nowrap}.pfoot .sbar .btn{flex:1;padding-inline:12px}
 /*</5b>*/
 
+/*<5c>*/
+/* แยกเสียง */
+.epr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,auto));gap:6px 18px;justify-content:start}.epr>span{display:grid;gap:2px;justify-items:start;opacity:.75}.epr>.ok{opacity:1}.epr>span>span{display:flex;gap:8px;align-items:center}.pg path{fill:none;stroke:var(--dim);stroke-width:2.5}.pg circle{fill:var(--dim)}.pg text{font:600 16px "Klee One",sans-serif;text-anchor:middle;fill:var(--ink)}.epr .ok .pg path{stroke:var(--shu)}.epr .ok .pg circle{fill:var(--shu)}.snd.mini{width:40px;height:40px}.snd.mini .ic{width:20px;height:20px}
+/* ตัวเลข */
+.nh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.nh .btn{min-height:46px;padding:0 16px;font-size:16px}.nt{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:10px}.nt button{display:grid;justify-items:center;text-align:center;padding:10px 6px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);min-height:66px}.nt b{font:600 20px Pridi,serif}.nt .jp{font-size:17px;line-height:1.3}.nt .on{background:var(--cap)}
+.cnt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:330px;margin:10px auto}.cnt .pic{width:54px;height:54px}
+/* ความสุภาพ คำคล้าย */
+.pd summary{display:flex;justify-content:space-between;align-items:center;min-height:58px;font-size:18px;cursor:pointer}.pd summary .jp{font-size:21px}.ptb{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:8px 0}.ptb dt{color:var(--dim)}.ptb dd{margin:0;font-size:20px}
+.ans.k3{grid-template-columns:1fr 1fr}.ans.k3 button{display:grid;justify-items:center;text-align:center;gap:4px;padding:10px 8px}.ans.k3 .mi{width:58px;height:58px}.mm3{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto!important;gap:12px;align-items:center}.mm3 .pic{width:48px;height:48px}.mm3 b{font-size:21px}
+/* แผนที่ */
+.mpc,.ncy{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;text-align:left;width:100%;background:var(--paper);border:1.5px solid var(--frame);padding:6px}.mpc>span:first-child,.ncy>span:first-child{aspect-ratio:4/3;background:center/cover;border:1px solid var(--frame)}.mpc b,.ncy b{display:block;font:600 18px/1.35 Pridi,serif}.mpc .dim,.ncy .dim{font-size:15px}.ncy{margin:14px 0;border-width:3px;border-style:double}
+.mapw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:14px;align-items:start}.jmap{width:100%;background:light-dark(#c4d9e0,#17355c);border:1.5px solid var(--frame)}.ld{fill:light-dark(#a9c19a,#3c6350);stroke:var(--frame);stroke-width:.8;stroke-linejoin:round}.ins{fill:none;stroke:var(--frame);stroke-width:.8;opacity:.5}.rt{fill:none;stroke:var(--paper);stroke-width:2;stroke-dasharray:3 5}.rt.on{stroke:var(--shu);stroke-dasharray:none;stroke-width:2.6}
+.jmap circle{fill:var(--paper);stroke:var(--dim);stroke-width:1.6}.jmap .op circle{fill:var(--shubg);stroke:#fff}.jmap .cu circle{stroke:var(--cap);stroke-width:3}.jmap text{font:600 14px "Klee One",sans-serif;fill:var(--dim);paint-order:stroke;stroke:light-dark(#e9efee,#0d192e);stroke-width:3px}.jmap .op text{fill:var(--ink)}
+.cgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}.cgr>*{text-align:left}.cgr span{display:block;aspect-ratio:4/3;background:center/cover;border:1.5px solid var(--frame)}.cgr b{display:block;font-size:20px;line-height:1.3;margin-top:4px}.cgr small{color:var(--dim);font-size:14px}.lk{opacity:.7}.lk span{background:repeating-linear-gradient(45deg,var(--tint) 0 8px,transparent 8px 16px);border-style:dashed}
+.scene.cty{aspect-ratio:4/3;max-height:46vh;background-position:center;background-size:cover}
+@media(max-width:720px){.mapw{grid-template-columns:1fr}.cgr{grid-template-columns:1fr 1fr}.nh{grid-template-columns:minmax(0,1fr) auto}.nh>span{grid-column:1/-1}.nh .btn{width:100%}}
+.fb .pg{width:auto;height:62px;max-width:none;flex:none}.epr{grid-template-columns:auto auto;gap:4px 26px}.nh .btn{display:flex;justify-content:center;text-align:center}
+/*</5c>*/
+
+/*<5d>*/
+/* ซิงก์ */
+.syq{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;margin:14px 0 18px;align-items:start}#syqr{aspect-ratio:1;border:1.5px solid var(--frame);background:#fff}#syqr svg{display:block;width:100%}.syc{font:600 21px ui-monospace,Menlo,Consolas,monospace;margin:10px 0;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+@media(max-width:720px){.syq{grid-template-columns:1fr}#syqr{width:190px}}
+/*</5d>*/
+
 @media(max-width:1000px){.pl li{gap:10px}}
 .pmain.fin{grid-row:1/3}.pmain.fin~.pfoot{grid-row:3}
 .two .scene{max-width:calc(100% - 18px)}.fp{background-position:50% 12%}
