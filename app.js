@@ -13,12 +13,12 @@ const NG='<svg viewBox="0 0 100 100" fill="none" stroke="var(--shu)" stroke-widt
 
 /* ---------- ความคืบหน้า ---------- */
 const KEY='kadji1',day=(d=new Date())=>Math.floor((d-d.getTimezoneOffset()*6e4)/864e5),GAP=[0,1,3,7,14,30,60,120];
-let S={w:{},l:{},d:{},c:{},k:{},p:{},e:{},m:{},g:{},h:{},s:{en:true,ro:true,auto:true,num:true,lv:5,min:10}};
-const merge=(a,b)=>{if(!b)return a;for(const k in b.w||{})if(!a.w[k]||b.w[k][2]>a.w[k][2])a.w[k]=[...b.w[k]];for(const k in b.l||{})a.l[k]=Math.max(a.l[k]||0,b.l[k]);for(const k in b.d||{})a.d[k]=Math.max(a.d[k]||0,b.d[k]);for(const k in b.c||{})if(!a.c[k]||b.c[k][0]>a.c[k][0])a.c[k]=[...b.c[k]];for(const k in b.k||{})a.k[k]=Math.max(a.k[k]||0,b.k[k]);Object.assign(a.p,b.p);Object.assign(a.e,b.e);for(const k in b.m||{})if(!a.m[k]||b.m[k][2]>a.m[k][2])a.m[k]=[...b.m[k]];for(const k in b.g||{})if(!a.g[k]||(b.g[k].t||0)>(a.g[k].t||0))a.g[k]={...b.g[k],i:[...b.g[k].i]};for(const k in b.h||{}){const x=a.h[k],y=b.h[k];if(!x){a.h[k]=y;continue}const f=x[0][0]<=y[0][0]?x[0]:y[0],z=[...x,...y].reduce((p,c)=>c[0]>p[0]?c:p,f);a.h[k]=z[0]===f[0]?[f]:[f,z]}if(b.q&&(!a.q||(b.q.t||0)>(a.q.t||0))){const e={...a.q?.e,...b.q.e};a.q={...b.q,e}}return a};
+let S={w:{},l:{},d:{},c:{},k:{},p:{},e:{},m:{},g:{},h:{},st:{},s:{en:true,ro:true,auto:true,num:true,lv:5,min:10}};
+const merge=(a,b)=>{if(!b)return a;for(const k in b.w||{})if(!a.w[k]||b.w[k][2]>a.w[k][2])a.w[k]=[...b.w[k]];for(const k in b.l||{})a.l[k]=Math.max(a.l[k]||0,b.l[k]);for(const k in b.d||{})a.d[k]=Math.max(a.d[k]||0,b.d[k]);for(const k in b.c||{})if(!a.c[k]||b.c[k][0]>a.c[k][0])a.c[k]=[...b.c[k]];for(const k in b.k||{})a.k[k]=Math.max(a.k[k]||0,b.k[k]);Object.assign(a.p,b.p);Object.assign(a.e,b.e);for(const k in b.m||{})if(!a.m[k]||b.m[k][2]>a.m[k][2])a.m[k]=[...b.m[k]];for(const k in b.g||{})if(!a.g[k]||(b.g[k].t||0)>(a.g[k].t||0))a.g[k]={...b.g[k],i:[...b.g[k].i]};for(const k in b.h||{}){const x=a.h[k],y=b.h[k];if(!x){a.h[k]=y;continue}const f=x[0][0]<=y[0][0]?x[0]:y[0],z=[...x,...y].reduce((p,c)=>c[0]>p[0]?c:p,f);a.h[k]=z[0]===f[0]?[f]:[f,z]}if(b.q&&(!a.q||(b.q.t||0)>(a.q.t||0))){const e={...a.q?.e,...b.q.e};a.q={...b.q,e}}for(const k in b.st||{}){const x=(a.st||(a.st={}))[k]||[0,0],y=b.st[k]||[0,0];a.st[k]=[Math.max(x[0],y[0]),Math.max(x[1],y[1])]}return a};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o){merge(S,o);Object.assign(S.s,o.s)}}catch{}
 let cloud=null,ct=0,cbusy=false,cready=false;
 const save=()=>{smark();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}if(cready){clearTimeout(ct);ct=setTimeout(push,2500)}};
-async function push(){if(!cloud||cbusy)return;cbusy=true;try{const g=await cloud.get();if(g.exists)merge(S,g.data());await cloud.set({w:S.w,l:S.l,d:S.d,c:S.c,k:S.k,p:S.p,e:S.e,m:S.m,g:S.g,h:S.h,q:S.q||null});try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}catch{}cbusy=false}
+async function push(){if(!cloud||cbusy)return;cbusy=true;try{const g=await cloud.get();if(g.exists)merge(S,g.data());await cloud.set({w:S.w,l:S.l,d:S.d,c:S.c,k:S.k,p:S.p,e:S.e,m:S.m,g:S.g,h:S.h,st:S.st,q:S.q||null});try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}catch{}cbusy=false}
 (async()=>{try{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;cloud=db.doc('data/users/'+id+'/progress');
   const g=await cloud.get();if(g.metadata?.fromCache&&!g.exists)return;const had=Object.keys(S.w).length;if(g.exists)merge(S,g.data());cready=true;save();if(D.ready&&Object.keys(S.w).length!==had&&play.hidden)render()}catch{}})();
 addEventListener('visibilitychange',()=>{if(document.hidden&&cready){clearTimeout(ct);push()}});
@@ -101,7 +101,7 @@ function word(id,wr,quiet){const w=D.by.get(id),K=[...new Set([...w.e])].filter(
 const ruby=t=>esc(t).replace(/([一-龯々]+)\[(.*?)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
 function gram(i){const g=D.gram[i];open(`<p class="dim">ไวยากรณ์ N${g.lv}</p><h2 class="jp" style="font-size:32px;padding-right:48px">${esc(g.p)}</h2><p style="font-size:21px;font-weight:600">${esc(g.m)}</p><p style="margin:12px 0 18px">${esc(g.x)}</p>${g.ex.map((e,j)=>`<div class="ex"><div><div class="jp">${ruby(e.r)}</div>${esc(e.th)}<br><span class="dim" lang="en">${esc(e.en)}</span></div>${sndb(`s:g${i}_${j}`)}</div>`).join('')}<div class="sbar"><button class="btn" data-gq="${i}">ทำแบบฝึก 4 ข้อ</button></div>`)}
 function settings(){const o=(k,t,d)=>`<label class="opt"><span><b>${t}</b><br><span class="dim">${d}</span></span><input type="checkbox" id="s-${k}" data-s="${k}" ${S.s[k]?'checked':''}></label>`;
-  open(`<h2>ตั้งค่า</h2>${o('en','แสดงคำแปลอังกฤษ','ควบคู่กับคำแปลไทย')}${o('ro','แสดงโรมาจิ','ปิดเมื่ออ่านคานะคล่องแล้ว')}${o('auto','เล่นเสียงอัตโนมัติ','ออกเสียงทันทีเมื่อเปิดคำใหม่')}${o('num','แสดงเลขลำดับขีด','บอกว่าขีดไหนคือขีดที่เท่าไร')}${SITE?`<h3 style="margin:20px 0 4px">ซิงก์ข้ามเครื่อง</h3><p class="dim">${SY?'เปิดอยู่ ความคืบหน้าตามไปทุกเครื่องที่ใช้รหัสเดียวกัน':'ใช้รหัสเดียวกันทุกเครื่อง ไม่ต้องใช้อีเมล'}</p><div class="sbar"><button class="btn" data-syui>${SY?'ดูรหัสและเพิ่มเครื่อง':'ตั้งค่าซิงก์'}</button></div><h3 style="margin:20px 0 4px">สำรองเป็นไฟล์</h3><p class="dim">เก็บความคืบหน้าไว้เป็นไฟล์ หรือเปิดไฟล์ที่เคยเก็บ</p><div class="sbar"><button class="btn sub" data-exp>บันทึกไฟล์</button><button class="btn sub" data-imp>เปิดไฟล์</button><input type="file" id="impf" accept=".json,application/json" hidden></div><h3 style="margin:20px 0 4px">ใช้ตอนไม่มีเน็ต</h3><p class="dim">เก็บเสียงและภาพทั้งหมดไว้ในเครื่อง ราว 125 MB</p><div class="sbar"><button class="btn sub" data-off>เก็บไว้ในเครื่อง</button></div>`:''}
+  open(`<h2>ตั้งค่า</h2>${o('en','แสดงคำแปลอังกฤษ','ควบคู่กับคำแปลไทย')}${o('ro','แสดงโรมาจิ','ปิดเมื่ออ่านคานะคล่องแล้ว')}${o('auto','เล่นเสียงอัตโนมัติ','ออกเสียงทันทีเมื่อเปิดคำใหม่')}${o('num','แสดงเลขลำดับขีด','บอกว่าขีดไหนคือขีดที่เท่าไร')}<h3 style="margin:20px 0 4px">เวลาเรียน</h3><p class="dim">นับเวลาที่เปิดเรียนจริง ผู้เรียนจะเห็นป้ายเล็ก ๆ ว่ากำลังนับ ถ้าแบ่งจอไปเปิดแอปอื่นจะหยุดนับแล้วจดแยกไว้</p><div class="sbar"><button class="btn sub" data-study>ดูสรุปเวลาเรียน</button></div>${SITE?`<h3 style="margin:20px 0 4px">ซิงก์ข้ามเครื่อง</h3><p class="dim">${SY?'เปิดอยู่ ความคืบหน้าตามไปทุกเครื่องที่ใช้รหัสเดียวกัน':'ใช้รหัสเดียวกันทุกเครื่อง ไม่ต้องใช้อีเมล'}</p><div class="sbar"><button class="btn" data-syui>${SY?'ดูรหัสและเพิ่มเครื่อง':'ตั้งค่าซิงก์'}</button></div><h3 style="margin:20px 0 4px">สำรองเป็นไฟล์</h3><p class="dim">เก็บความคืบหน้าไว้เป็นไฟล์ หรือเปิดไฟล์ที่เคยเก็บ</p><div class="sbar"><button class="btn sub" data-exp>บันทึกไฟล์</button><button class="btn sub" data-imp>เปิดไฟล์</button><input type="file" id="impf" accept=".json,application/json" hidden></div><h3 style="margin:20px 0 4px">ใช้ตอนไม่มีเน็ต</h3><p class="dim">เก็บเสียงและภาพทั้งหมดไว้ในเครื่อง ราว 125 MB</p><div class="sbar"><button class="btn sub" data-off>เก็บไว้ในเครื่อง</button></div>`:''}
   <div class="cred"><p>เสียงพูดของคุณ: เส้นสูงต่ำคำนวณในเครื่องและไม่ถูกเก็บไว้ ส่วนการตรวจคำใช้บริการของเบราว์เซอร์ ซึ่งอาจส่งเสียงไปแปลงที่ Google หรือ Apple</p><br><p>ระดับ N5–N1 เป็นรายการที่ผู้เรียนรวบรวมกันเอง ผู้จัดสอบ JLPT ไม่ได้ประกาศรายการคำทางการ คำแปลไทยเขียนโดย AI (Claude) ยังไม่ผ่านการตรวจจากผู้เชี่ยวชาญ</p><br><p>คำศัพท์: <a href="https://github.com/jamsinclair/open-anki-jlpt-decks">Open Anki JLPT Decks</a> (MIT) · ลำดับขีด: <a href="https://kanjivg.tagaini.net/">KanjiVG</a> © Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> แปลงเป็น JSON · คันจิ: <a href="https://www.edrdg.org/edrdg/licence.html">KANJIDIC2 / EDRDG</a>, CC BY-SA 4.0 · เสียงคนจริง: <a href="https://www.tofugu.com/">Tofugu</a> และ <a href="https://www.wanikani.com/">WaniKani</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> ปรับระดับเสียงและบีบอัด · เสียงสังเคราะห์: VOICEVOX:四国めたん, VOICEVOX:玄野武宏 เสียงในเกม VOICEVOX:ずんだもん, VOICEVOX:春日部つむぎ, VOICEVOX:雨晴はう, VOICEVOX:波音リツ, VOICEVOX:剣崎雌雄 · ภาพ 3D: <a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> โดย Microsoft (MIT) ดัดแปลงเป็นลายภาพพิมพ์ · ทิวทัศน์และฉากหลังวาดใหม่สำหรับแอปนี้</p></div>`)}
 
 /* ---------- บทเรียนและแบบทดสอบ ---------- */
@@ -774,7 +774,7 @@ const zip=async(b,f)=>new Uint8Array(await new Response(new Blob([b]).stream().p
 async function skey2(c){return{id:hexs(await sha('kadji-id:'+c)),k:await crypto.subtle.importKey('raw',await sha('kadji-key:'+c),'AES-GCM',false,['encrypt','decrypt'])}}
 async function sseal(k,o){let b=new TextEncoder().encode(JSON.stringify(o)),z=0;if(window.CompressionStream){b=await zip(b,new CompressionStream('gzip'));z=1}const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,b)),r=new Uint8Array(13+c.length);r[0]=z;r.set(iv,1);r.set(c,13);return r}
 async function sopen(k,r){r=new Uint8Array(r);let b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(1,13)},k,r.slice(13)));if(r[0])b=await zip(b,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(b))}
-const spay=()=>({w:S.w,l:S.l,d:S.d,c:S.c,k:S.k,p:S.p,e:S.e,m:S.m,g:S.g,h:S.h,q:S.q||null,x:S.s.ex||null});
+const spay=()=>({w:S.w,l:S.l,d:S.d,c:S.c,k:S.k,p:S.p,e:S.e,m:S.m,g:S.g,h:S.h,st:S.st,q:S.q||null,x:S.s.ex||null});
 const ssave=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch{}};
 /* ดึงมารวมก่อน แล้วค่อยส่ง ถ้ามีเครื่องอื่นเขียนแทรกจะเริ่มใหม่ */
 async function sync({push:pu=true,code=SY?.c,fresh=0}={}){if(!code)return;if(srun)return srun;return srun=(async()=>{try{const{id,k}=await skey2(code),u='/api/sync?id='+id;for(let t=0;t<4;t++){const r=await fetch(u,{cache:'no-store'});let tag='';if(r.status===200){tag=r.headers.get('x-tag')||'';const o=await sopen(k,await r.arrayBuffer());if(fresh)for(const z of'wldckpemgh')S[z]={};fresh=0;merge(S,o);if(o.x&&!S.s.ex)S.s.ex=o.x;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}else if(r.status!==404)throw Error('http '+r.status);else if(SY?.need)throw Error('none');
@@ -819,7 +819,7 @@ HUB.game=gamego;
 /*</6>*/
 
 /* ---------- การกด ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b||!D.ready)return;const d=b.dataset;if(xpress(b,d)||press(b,d)||npress(b,d)||n2press(b,d)||n3press(b,d)||n4press(b,d))return;
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b||!D.ready)return;const d=b.dataset;if(xpress(b,d)||press(b,d)||npress(b,d)||n2press(b,d)||n3press(b,d)||n4press(b,d)||n5press(b,d))return;
   if('close'in d)close();else if(d.go)go(d.go);else if('quit'in d)quit();else if('next'in d){if(Q){Q.i++;step()}}else if(d.a)answer(+d.a);
   else if(d.les)lesson(d.les);else if(d.gq)gquiz(+d.gq);else if('rev'in d)revise();else if(d.g)gram(+d.g);else if(d.w)word(d.w,d.write);
   else if(d.lv){S.s.lv=+d.lv;save();if(page==='today')go('learn');else render()}else if(d.tab){tab=d.tab;render()}else if(d.ql){ql=+d.ql;lim=60;words()}else if('more'in d){lim+=60;results()}else if(b.id==='openset')settings()});
@@ -838,4 +838,46 @@ async function boot(prev){const bar=$('#lbar');try{
   }catch(e){$('#lmsg').innerHTML='โหลดข้อมูลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง <button class="btn" id="again">ลองอีกครั้ง</button>';$('#again').onclick=()=>{$('#lmsg').textContent='กำลังโหลดคำศัพท์';boot()};console.error(e)}}
 const SIZE=971180;
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q,page,Q}));hot?.ready?hot.ready(boot):boot(hot?.data);
+
+/* ---------- จับเวลาเรียน (โปร่งใส ผู้เรียนเห็นป้ายว่ากำลังนับ) ---------- */
+let stLast=Date.now(),stN=0;
+const stAdd=(i,sec)=>{const k=day(),r=S.st[k]||[0,0];r[i]=Math.round((r[i]||0)+sec);S.st[k]=r};
+function stBadge(){let el=$('#stbadge');if(!el){el=document.createElement('div');el.id='stbadge';document.body.appendChild(el)}
+  const show=D.ready&&play.hidden&&sheet.hidden;el.style.display=show?'':'none';if(!show)return;
+  el.textContent=`⏱ กำลังนับเวลาเรียน · วันนี้ ${Math.floor((S.st[day()]?.[0]||0)/60)} นาที`}
+function stTick(){const now=Date.now(),dt=Math.min(12,(now-stLast)/1000);stLast=now;
+  if(D.ready&&document.visibilityState==='visible'){stAdd(document.hasFocus()?0:1,dt);if(++stN>=12){stN=0;save()}}
+  stBadge()}
+setInterval(stTick,5000);
+addEventListener('visibilitychange',()=>{stLast=Date.now();if(document.visibilityState!=='visible')save();stBadge()});
+addEventListener('blur',()=>{stLast=Date.now()});
+addEventListener('focus',()=>{stLast=Date.now();stBadge()});
+addEventListener('pagehide',()=>{try{save()}catch{}});
+const stFmt=s=>{s=Math.round(s/60);return s<60?s+' นาที':Math.floor(s/60)+' ชม. '+(s%60)+' นาที'};
+function study(msg=''){const set=!S.s.stpin;
+  open(`<h2>เวลาเรียน</h2>`+(msg?`<p class="wmsg no">${esc(msg)}</p>`:'')+(set
+    ?`<p>ตั้งรหัสสำหรับเปิดดูสรุปเวลาเรียน เฉพาะคนที่รู้รหัสจึงเปิดได้ (เป็นการล็อกแบบเบา ๆ ในเครื่องนี้)</p><form class="nf" data-stfset><input id="stpin1" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="ตั้งรหัส 4 ตัวขึ้นไป"><button class="btn" type="button" data-study-set>บันทึกรหัส</button></form><p class="dim">ผู้เรียนจะเห็นป้ายเล็ก ๆ ว่ากำลังนับเวลา ไม่ใช่การแอบดู</p>`
+    :`<p>ใส่รหัสเพื่อดูสรุปเวลาเรียน</p><form class="nf" data-stfgo><input id="stpinin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="รหัส"><button class="btn" type="button" data-study-go>ดูสรุป</button></form>`))}
+function stReport(){const d0=day();let tot=[0,0],wk=[0,0],rows='';
+  for(const k in S.st){const r=S.st[k];tot[0]+=r[0]||0;tot[1]+=r[1]||0}
+  for(let i=0;i<7;i++){const r=S.st[d0-i];if(r){wk[0]+=r[0]||0;wk[1]+=r[1]||0}}
+  for(let i=0;i<14;i++){const r=S.st[d0-i];if(!r||!(r[0]||r[1]))continue;const lbl=i===0?'วันนี้':i===1?'เมื่อวาน':i+' วันก่อน';
+    rows+=`<div class="strow"><span>${lbl}</span><b>${stFmt(r[0])}</b><span class="dim">${r[1]?'ออกไปแอปอื่น '+stFmt(r[1]):''}</span></div>`}
+  const td=S.st[d0]||[0,0];
+  const txt=`📚 สรุปเวลาเรียนคัดจิ\nวันนี้ ${stFmt(td[0])}${td[1]?' (ออกไปแอปอื่น '+stFmt(td[1])+')':''}\n7 วันล่าสุด ${stFmt(wk[0])}\nรวมทั้งหมด ${stFmt(tot[0])}`;
+  const line='https://line.me/R/msg/text/?'+encodeURIComponent(txt);
+  open(`<h2>สรุปเวลาเรียน</h2><p class="dim" style="text-align:center">วันนี้เรียนไปแล้ว</p><div class="stbig">${stFmt(td[0])}</div>${td[1]?`<p class="dim" style="text-align:center;margin-top:-4px">ช่วงแบ่งจอไปแอปอื่น ${stFmt(td[1])}</p>`:''}
+    <div class="stlist">${rows||'<p class="dim">ยังไม่มีข้อมูล เริ่มเรียนแล้วเวลาจะมาแสดงที่นี่</p>'}
+    <div class="strow tot"><span><b>7 วันล่าสุด</b></span><b>${stFmt(wk[0])}</b><span></span></div>
+    <div class="strow"><span><b>รวมทั้งหมด</b></span><b>${stFmt(tot[0])}</b><span></span></div></div>
+    <div class="sbar"><a class="btn" href="${line}" target="_blank" rel="noopener">ส่งสรุปเข้าไลน์พ่อ</a></div>
+    <p class="dim">กดแล้วไลน์จะเปิดให้เลือกส่งหาพ่อ โดยพิมพ์ข้อความสรุปไว้ให้</p>
+    <div class="sbar"><button class="btn sub" data-study-reset>เปลี่ยนรหัส</button></div>`)}
+function n5press(b,d){
+  if('study'in d){study();return 1}
+  if('studySet'in d){const v=($('#stpin1')?.value||'').trim();if(v.length<4){study('ใส่รหัสอย่างน้อย 4 ตัว');return 1}S.s.stpin=v;save();stReport();return 1}
+  if('studyGo'in d){const v=($('#stpinin')?.value||'').trim();if(v&&v===S.s.stpin)stReport();else study('รหัสไม่ถูก ลองอีกครั้ง');return 1}
+  if('studyReset'in d){S.s.stpin='';save();study();return 1}}
+addEventListener('submit',e=>{const f=e.target.dataset;if('stfset'in f){e.preventDefault();n5press(0,{studySet:1})}else if('stfgo'in f){e.preventDefault();n5press(0,{studyGo:1})}});
+
 }

@@ -351,3 +351,13 @@ details{margin-bottom:12px}summary{display:flex;justify-content:space-between;mi
 @media(max-width:899px),(orientation:portrait){.two.sy .scene{display:none}}
 @media(min-width:900px) and (orientation:landscape){.two.sy{grid-template-columns:.7fr 1.3fr}.sy .card .w{font-size:52px}}
 .tsp .cmp{margin-bottom:14px}
+
+/* เวลาเรียน */
+#stbadge{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));background:var(--ai);color:#fff;font-size:12.5px;font-weight:500;padding:5px 14px;border-radius:999px;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none;max-width:92vw;white-space:nowrap}
+@media(min-width:721px){#stbadge{bottom:16px}}
+.stbig{font-size:46px;font-weight:800;text-align:center;color:var(--ink);margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.stlist{margin:14px 0}
+.strow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.strow b{font-variant-numeric:tabular-nums}
+.strow>span:last-child{text-align:right;font-size:13px}
+.strow.tot{border-top:2px solid var(--line);margin-top:6px}
