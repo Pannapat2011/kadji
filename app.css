@@ -145,7 +145,7 @@ details{margin-bottom:12px}summary{display:flex;justify-content:space-between;mi
  .hero{padding:4px 0 30px}.hero .wrap{grid-template-columns:1fr;gap:22px}.sheet{width:min(64vw,270px);margin-inline:auto}.sheet .pic{width:80px;height:80px;right:-26px}
  .htext{text-align:center}.hbtn{justify-content:center}.hbtn .btn{flex:1;padding:0 12px}.load{margin-inline:auto}
  .now{grid-template-columns:1fr 1fr}.now>*:first-child{grid-column:1/-1;border-bottom:2px solid var(--line);display:grid;grid-template-columns:1fr auto;align-items:center;padding-right:0}.now>*:nth-child(2){border:0;padding-left:0}
- .row{grid-template-columns:48px minmax(0,1fr) 48px}.row>.tag{display:none}
+ .row{grid-template-columns:48px minmax(0,1fr) 48px}.row>.tag{display:none}.row.rr{grid-template-columns:minmax(48px,auto) minmax(0,1fr) auto 48px}.row.rr>.tag{display:block}
  .wh{grid-template-columns:84px minmax(0,1fr);gap:12px}.wh .pic{width:84px;height:84px}
 }
 @media(max-height:700px) and (max-width:699px){.writer{max-width:290px}}
