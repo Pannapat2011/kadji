@@ -25,5 +25,11 @@
     }
    ]
   }
+ ],
+ "rewrites": [
+  {
+   "source": "/time",
+   "destination": "/time.html"
+  }
  ]
 }
